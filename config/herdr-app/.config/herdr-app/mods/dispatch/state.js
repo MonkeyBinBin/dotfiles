@@ -1,6 +1,6 @@
 // What the whole railway is up to, shared by every role: each agent is a train with a code, a destination (its title)
 // and a status word, in the inks of a night dispatch office (amber LED on black, signal lamps).
-import { agents, spaces, panes, focused, home, terminals, shared, setShared } from "herdr";
+import { agents, spaces, panes, home, terminals, shared, setShared } from "herdr";
 import { byContact } from "./kit/contacts.js";
 import { trainCode } from "./kit/trains.js";
 
@@ -22,45 +22,39 @@ export const STATUS_INK = { working: INK.amber, done: INK.yellow, blocked: INK.r
 // The signal lamp beside each track.
 export const LAMP = { working: INK.green, done: INK.yellow, blocked: INK.red, idle: INK.steelDim };
 
-/** A space's line name: the basename of the folder it's in now ("~" at home on this machine). Herdr's own name sticks
- *  once someone names the space, and `folder` is only where new terminals start, so neither follows a `cd`. The shown
- *  space reads its focused pane (only a real pane of it: a focused layout block or window terminal may belong to another
- *  space) unless `follow` is false, then the first pane with a folder in its current tab, then in any of its tabs; the
- *  name when none has one. */
-export function lineName(s, { follow = true } = {}) {
-  if (!s) return "";
-  const all = panes(), f = follow && s.active ? focused() : null;
-  const ours = (p) => s.tabs.some((tb) => tb.id === p.tab);
-  const mine = f?.pane ? all.find((p) => p.pane === f.pane && ours(p)) : null;
-  const tab = s.tabs.find((tb) => tb.active)?.id;
-  const cwd = mine?.cwd || all.find((p) => p.tab === tab && p.cwd)?.cwd || all.find((p) => ours(p) && p.cwd)?.cwd;
-  return cwd ? basename(cwd, s.machine) : s.name ?? "";
+/** A space's line name: Herdr's own name for it. That's the one someone gave it (space.rename), else where its first
+ *  terminal is now (its repo, else its folder, "~" at home), so switching tabs or focus never changes it. */
+export const lineName = (s) => s?.name ?? "";
+
+/** The folder behind a line's name: its first tab's first pane with one (Herdr names an unnamed space after its first
+ *  terminal), else any of its panes with one. */
+function lineCwd(s) {
+  const all = panes().filter((p) => p.cwd), first = [...s.tabs].sort((x, y) => x.index - y.index)[0]?.id;
+  return all.find((p) => p.tab === first)?.cwd || all.find((p) => s.tabs.some((tb) => tb.id === p.tab))?.cwd || null;
 }
 
-/** The platform's hover text: its line, and the name it was given in Herdr when that says something else. */
+/** A line's hover text: its name and the folder it's in. */
 export function lineTitle(s) {
-  const line = lineName(s);
-  return s?.named && s.name && s.name !== line ? `${line} (${s.name})` : line;
+  const line = lineName(s), cwd = s ? lineCwd(s) : null;
+  return cwd ? `${line} · ${shortPath(cwd, s.machine)}` : line;
 }
 
 const trim = (path) => path.replace(/\/+$/, "");
-// home() is this machine's, so only a local path can be "~"
-const basename = (path, machine = null) => {
+/** A whole path, "~" for this machine's home (home() is this machine's, so only a local path can be one). */
+export const shortPath = (path, machine = null) => {
   const h = machine == null ? home() : null;
-  if (h && trim(path) === trim(h)) return "~";
-  return path.split("/").filter(Boolean).pop() ?? "/";
+  return h && (path === h || path.startsWith(trim(h) + "/")) ? "~" + path.slice(trim(h).length) : path;
 };
 
 export const tabsById = () => new Map(spaces().flatMap((s) => s.tabs.map((tb) => [tb.id, tb])));
 
-/** Every agent as a train, oldest first: { agent, code, dest, line, remark, status, since }; its line is the folder its
- *  own pane is in, else the first folder in its tab, else its space's line without following focus (so moving focus
- *  never re-flaps the board). */
+/** Every agent as a train, oldest first: { agent, code, dest, line, cwd, remark, status, since }; its line is its
+ *  space's (lineName), and `cwd` the folder its own pane is in, else the first in its tab, for the hover text. */
 export function trains() {
   const tabs = tabsById(), all = panes(), cwds = new Map(all.map((p) => [p.pane, p.cwd])), terms = new Map(terminals().map((t) => [t.address, t]));
   const byId = new Map(spaces().map((s) => [s.id, s])), lines = new Map();
   const lineOf = (id) => {
-    if (!lines.has(id)) lines.set(id, lineName(byId.get(id), { follow: false }) || null);
+    if (!lines.has(id)) lines.set(id, lineName(byId.get(id)) || null);
     return lines.get(id);
   };
   return byContact(agents()).map((a, i) => {
@@ -70,7 +64,8 @@ export function trains() {
       agent: a,
       code: trainCode(a, i),
       dest: a.title || tab?.name || a.program?.name || a.address,
-      line: (cwd ? basename(cwd, machine) : lineOf(a.space)) ?? a.space_name ?? "",
+      line: lineOf(a.space) ?? a.space_name ?? "",
+      cwd: cwd ? shortPath(cwd, machine) : null,
       remark: remarkOf(a, terms.get(a.address)),
       schedule: scheduleOf(a, terms.get(a.address)),
       status: a.status,

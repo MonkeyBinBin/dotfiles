@@ -1,19 +1,19 @@
 // The line search: a small split-flap board that drops from the LINE flaps (the board role opens it as a popup, or
 // cmd-p while dispatch shows). What's typed turns up on a row of flaps; below, the spaces that match, each with its
-// platform number, its name on flaps (matched letters lit amber), its most urgent status and its tab count. Those
+// line number, its name on flaps (matched letters lit amber), its most urgent status and its tab count. Those
 // that need the person come first (SIGNAL STOP, ARRIVED, RUNNING, DEPOT), then the closest matches.
 //   ↑ ↓  choose    Enter  go there    cmd 1-9  go to that row    Esc  clear what's typed, again to close
-// The selected row is lit by a faint amber wash and its platform tile turns amber.
+// The selected row is lit by a faint amber wash and its line tile turns amber.
 // Props: { overlay } from the app.
 import { div } from "gpui-kit";
 import { h_flex, v_flex, InputState, Input } from "gpui-base";
 import { spaces, run, props, closeOverlay, setShared, nextCommand } from "herdr";
 import { Flaps, glyphs, tile } from "../flap.js";
-import { INK, LAMP, RANK, STATUS_INK, WORD, lineName } from "../state.js";
+import { INK, LAMP, RANK, STATUS_INK, WORD, lineName, lineTitle } from "../state.js";
 
 const QUERY = { w: 18, h: 28, size: 22, gap: 2, color: INK.cream };
 const NAME = { w: 18, h: 26, size: 22, gap: 2, color: INK.cream };
-const PLAT = { w: 22, h: 28, size: 18, gap: 0, color: INK.cream };
+const TILE = { w: 22, h: 28, size: 18, gap: 0, color: INK.cream };
 /** Shared: { open: true, id } while the search is open, { closedAt } after; the board toggles it by this. */
 export const OPEN_KEY = "dispatch.search";
 export const SEARCH = { width: 600, rows: 8, rowH: 34, cols: 16, queryCols: 22 };
@@ -36,7 +36,7 @@ function match(name, q) {
   return j === qq.length ? { hits, score } : null;
 }
 
-const platformLabel = (n) => (n < 9 ? String(n + 1) : String.fromCharCode(65 + n - 9));
+const lineLabel = (n) => (n < 9 ? String(n + 1) : String.fromCharCode(65 + n - 9));
 
 export class Search {
   constructor(cx) {
@@ -70,10 +70,10 @@ export class Search {
   }
 
   results() {
-    // the folder it's in now, or the name it was given in Herdr: whichever matches better is the one shown
+    // it always shows its line name; the folder it's in (lineTitle) matches too, ranked under a hit on the name
     return spaces().map((s, idx) => {
-      const [label, m] = [lineName(s), s.name].map((n) => [n, match(n, this.query)]).filter(([, m]) => m)
-        .sort((x, y) => y[1].score - x[1].score)[0] ?? [];
+      const label = lineName(s), byFolder = match(lineTitle(s), this.query);
+      const m = match(label, this.query) ?? (byFolder && { hits: new Set(), score: byFolder.score - 1 });
       return { s, idx, label, m };
     }).filter((r) => r.m)
       .sort((a, b) => (RANK[a.s.status] ?? 3) - (RANK[b.s.status] ?? 3) || b.m.score - a.m.score || a.idx - b.idx)
@@ -98,7 +98,7 @@ export class Search {
 
   row(r, i, now, drawn) {
     const on = i === this.sel, st = r.s.status ?? "idle";
-    const plate = tile({ ch: platformLabel(r.idx), seq: null }, { ...PLAT, color: on ? INK.plateText : INK.cream, ...(on ? { bg: INK.plate, bgLo: INK.plateLo } : {}) });
+    const plate = tile({ ch: lineLabel(r.idx), seq: null }, { ...TILE, color: on ? INK.plateText : INK.cream, ...(on ? { bg: INK.plate, bgLo: INK.plateLo } : {}) });
     return h_flex().id(`sr-${r.s.id}`).h(SEARCH.rowH).px(6).gap(10).items_center().rounded(4)
       .when(on, (el) => el.bg("#e8a03a1f"))
       .on_hover((hovered, cx) => {
@@ -107,7 +107,7 @@ export class Search {
         cx.notify();
       })
       .on_click(() => this.go(r))
-      // the status lamp before the platform number, centred on it
+      // the status lamp before the line number, centred on it
       .child(h_flex().w(40).flex_none().gap(6).items_center()
         .child(div().size(6).flex_none().rounded_full().bg(r.s.status ? LAMP[st] : INK.steelDim)
           .when(st === "blocked", (el) => el.loop("opacity", { from: 0.25, to: 1, period: 700 })))

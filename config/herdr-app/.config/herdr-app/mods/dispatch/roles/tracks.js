@@ -12,7 +12,8 @@
 //   idle     it is shunted into the shed and parked there, lamps out; signal dark
 // The tracks sit at the column's foot like a yard; the room above them is night sky (scene-sky), stars and a moon.
 // With no agents at all the yard still shows one track, empty: shed and platform with nothing in them, signal dark.
-// A track's click goes to that agent; a platform's click shows that tab, + opens a new one.
+// A track's click goes to that agent; a platform's click shows that tab, a double-click renames it (Herdr asks for the
+// name; an empty one gives back the automatic one), + opens a new one.
 import { div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { spaces, run } from "herdr";
@@ -252,9 +253,10 @@ export class Tracks {
   platforms() {
     const space = spaces().find((s) => s.active);
     const tabs = (space?.tabs ?? []).filter((t) => !t.settled);
-    const plate = (id, label, lit, status, onClick, tip) => h_flex().id(id).flex_none().h(26).px(9).gap(6).items_center().rounded(4)
+    const plate = (id, label, lit, status, onClick, tip, onRename) => h_flex().id(id).flex_none().h(26).px(9).gap(6).items_center().rounded(4)
       .bg(lit ? INK.plate : INK.flap).border_1().border_color(lit ? INK.plate : INK.steelDim)
       .hover((s) => s.border_color(INK.plate)).on_click(onClick)
+      .when(Boolean(onRename), (el) => el.on_mouse_down("left", (e) => { if (e.click_count === 2) onRename(); }))
       .when(Boolean(tip), (el) => el.tooltip(tip)) // the full name, which the plate may truncate
       .when(Boolean(status), (el) => el.child(div().flex_none().size(7).rounded_full().bg(LAMP[status])))
       .child(div().max_w(PLATFORM_NAME_W).truncate().text_size(13).text_color(lit ? INK.plateText : INK.creamDim).child(label));
@@ -268,7 +270,8 @@ export class Tracks {
       })
       .child(div().flex_none().text_size(11).text_color(INK.creamDim).mr(4).child("PLATFORM"))
       .children(tabs.map((t) =>
-        plate(`pf-${t.id}`, t.named ? `${t.index} ${t.name.toUpperCase()}` : String(t.index), t.active, t.status, () => run("tab.select", { id: t.id }), t.named ? t.name : null)))
+        plate(`pf-${t.id}`, t.named ? `${t.index} ${t.name.toUpperCase()}` : String(t.index), t.active, t.status, () => run("tab.select", { id: t.id }), t.named ? t.name : null,
+          () => run("tab.rename", { id: t.id }))))
       .child(plate("pf-new", "+", false, null, () => run("tab.new", {})));
   }
 

@@ -1,19 +1,19 @@
 // The departure board across the top: a Solari split-flap board, one row per agent (TRAIN, DESTINATION, LINE, STATUS,
 // TIME, NEXT while any agent has a prompt scheduled (/loop, CronCreate): when its next one runs, amber in a turn one
-// started; then REMARKS where there's room: why it stopped, else what it last reported; the line is the agent's space),
-// whoever needs the person first at the top. When a row changes, its cells turn over to the new words with the clatter
+// started; then REMARKS where there's room: why it stopped, else what it last reported; the line is the agent's space,
+// hover it for the folder the agent's pane is in), whoever needs the person first at the top. When a row changes, its cells turn over to the new words with the clatter
 // of the flaps; rows that trade places turn too. On the right a flap clock, then the line (space) you're on as a row of
 // flaps that turns over when you change line (a name too long for it turns over between its parts), and the
-// platforms: a numbered flap tile per space with its status lamp under it (the current one lit amber), nine to a row,
-// two rows at most, then +N. The board's height follows the number of trains (boardPx).
+// lines: a numbered flap tile per space with its status lamp under it (the current one lit amber), nine to a row,
+// two rows at most, then +N. Platforms are tabs; they're on the track map (tracks.js). The board's height follows the number of trains (boardPx).
 //   working  RUNNING      in amber, the train icon rolling
 //   done     ARRIVED      in yellow
 //   blocked  SIGNAL STOP  in red on red flaps, the row and its lamp pulsing
 //   idle     DEPOT        in steel blue
-// A row's click goes to that agent; a platform's click shows that space (hover it for the space's folder name). A click on the
-// line, or cmd-p (keys.json: dispatch.search), drops the line search from it.
+// A row's click goes to that agent; a line tile's click shows that space, a double-click renames it (hover it for its
+// name and folder). A click on the line, or cmd-p (keys.json: dispatch.search), drops the line search from it.
 // The right side keeps to the board's rows: on the column heads' strip FILES and CHANGES keys (small flaps in a key cap with
-// their shortcut, amber while open) and the clock; the line on the first row; the platforms from the second.
+// their shortcut, amber while open) and the clock; the line on the first row; the line tiles from the second.
 // The keys open the side panel between the pane and the track map (dispatch-files / dispatch-changes, the waybill);
 // cmd-shift-e / cmd-shift-g (dispatch.files, .changes) too. Each space remembers which panel it had open.
 // Notifications hang from under the right side as a PA board (dispatch-toast queues them in kit/pa.js; the board opens
@@ -53,8 +53,8 @@ const NEXT_DEST_MIN = 16; // NEXT steps aside when it would leave the destinatio
 const ICON_W = 30;
 const GAP = 14; // between the columns
 const SOUND_GAP_MS = 1500;
-// the platforms: tiles per row, rows at most
-const PLAT = { w: 22, h: 28, size: 18, gap: 6, perRow: 9, rows: 2 };
+// the line tiles: tiles per row, rows at most
+const TILES = { w: 22, h: 28, size: 18, gap: 6, perRow: 9, rows: 2 };
 const LINE_COLS = 13;
 const LINE_LABEL_W = 30, LINE_GAP = 8;
 const LINE_PAGE_MS = 3000; // a line name too long for its flaps turns over between its parts this often
@@ -149,7 +149,8 @@ export class Board {
           : stopped ? div().loop("opacity", { from: 0.3, to: 1, period: 700 }).child(icon) : icon))
       .child(flapText(this.flaps, `${key}c`, train?.code ?? "", COLS.code, now, drawn, look, i * 60))
       .child(flapText(this.flaps, `${key}d`, train?.dest ?? "", destCols, now, drawn, look, i * 60 + 80))
-      .when(lineCols > 0, (el) => el.child(flapText(this.flaps, `${key}l`, train?.line ?? "", lineCols, now, drawn, look, i * 60 + 160)))
+      .when(lineCols > 0, (el) => el.child(div().id(`${key}lt`).flex_none().when(Boolean(train?.cwd), (d) => d.tooltip(train.cwd))
+        .child(flapText(this.flaps, `${key}l`, train?.line ?? "", lineCols, now, drawn, look, i * 60 + 160))))
       .child(flapText(this.flaps, `${key}s`, train && !train.more ? WORD[st] : "", COLS.status, now, drawn, statusLook, i * 60 + 240))
       .child(flapText(this.flaps, `${key}t`, train ? since(train.since, now) : "", COLS.time, now, drawn, look, i * 60 + 320))
       .when(nextCols > 0, (el) => el.child(flapText(this.flaps, `${key}n`, train?.schedule ? clockAt(train.schedule.next, now) : "", nextCols, now, drawn,
@@ -204,7 +205,7 @@ export class Board {
       }
     }
     return h_flex().id("line").gap(LINE_GAP).items_center().rounded(4)
-      .tooltip("Search lines (⌘P)")
+      .tooltip(`${lineTitle(spaces().find((sp) => sp.active))} — search lines (⌘P)`)
       .hover((st) => st.opacity(0.85))
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
       .on_click(() => this.toggleSearch())
@@ -330,15 +331,16 @@ export class Board {
     }));
   }
 
-  // A platform: a numbered flap tile (amber for the line you're on) over the space's status lamp.
-  platform(space, n) {
+  // A line tile: a numbered flap tile (amber for the line you're on) over the space's status lamp. Double-click renames
+  // the space (Herdr asks for the name; an empty one gives back the automatic name).
+  lineTile(space, n) {
     const lit = space.active;
     const label = n < 9 ? String(n + 1) : String.fromCharCode(65 + n - 9); // 1..9, then A, B, ...
-    const face = tile({ ch: label, seq: null }, { w: PLAT.w, h: PLAT.h, size: PLAT.size, color: lit ? INK.plateText : INK.cream,
+    const face = tile({ ch: label, seq: null }, { w: TILES.w, h: TILES.h, size: TILES.size, color: lit ? INK.plateText : INK.cream,
       ...(lit ? { bg: INK.plate, bgLo: INK.plateLo } : {}) });
-    return v_flex().id(`plat-${space.id}`).flex_none().gap(3).items_center()
+    return v_flex().id(`line-${space.id}`).flex_none().gap(3).items_center()
       .tooltip(lineTitle(space))
-      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); if (e.click_count === 2) run("space.rename", { id: space.id }); })
       .on_click(() => run("space.select", { id: space.id }))
       .hover((s) => s.opacity(0.85))
       .child(face)
@@ -346,14 +348,14 @@ export class Board {
         .when(space.status === "blocked", (el) => el.loop("opacity", { from: 0.25, to: 1, period: 700 })));
   }
 
-  platforms() {
-    const all = spaces(), room = PLAT.perRow * PLAT.rows;
+  lineTiles() {
+    const all = spaces(), room = TILES.perRow * TILES.rows;
     const shown = all.length > room ? all.slice(0, room - 1) : all;
     const rest = all.slice(shown.length);
-    const tiles = shown.map((sp, i) => this.platform(sp, i));
-    if (rest.length) tiles.push(div().w(PLAT.w).h(PLAT.h).flex_none().text_size(13).text_color(INK.creamDim).tooltip(rest.map(lineTitle).join(", ")).child(`+${rest.length}`));
+    const tiles = shown.map((sp, i) => this.lineTile(sp, i));
+    if (rest.length) tiles.push(div().w(TILES.w).h(TILES.h).flex_none().text_size(13).text_color(INK.creamDim).tooltip(rest.map((sp) => lineName(sp)).join(", ")).child(`+${rest.length}`));
     const rows = [];
-    for (let i = 0; i < tiles.length; i += PLAT.perRow) rows.push(h_flex().gap(PLAT.gap).children(tiles.slice(i, i + PLAT.perRow)));
+    for (let i = 0; i < tiles.length; i += TILES.perRow) rows.push(h_flex().gap(TILES.gap).children(tiles.slice(i, i + TILES.perRow)));
     return v_flex().gap(6).children(rows);
   }
 
@@ -400,7 +402,7 @@ export class Board {
       .child(v_flex().w(SIDE_W).flex_none().self_start()
         .child(h_flex().h(HEAD_H).justify_between().items_center().child(this.panelKeys(root, now, drawn)).child(this.clock(now, drawn)))
         .child(h_flex().h(SIDE_ROW).items_center().child(this.line(cx, now, drawn)))
-        .child(div().pt(3).child(this.platforms())));
+        .child(div().pt(3).child(this.lineTiles())));
     this.flaps.settle(cx, now, drawn);
     return view;
   }
