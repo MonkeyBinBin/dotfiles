@@ -21,7 +21,7 @@ templates 的 `command` 用 `zsh -lic 'exec …'` 啟動，nvm 才會載入；�
 
 ## 派工 brief
 
-第一個任務放在 `hc run` 裡（不要先啟動再 send）。每個 brief 都要寫：
+派工一律用 `scripts/run.sh`，第一個任務放在參數裡（不要先啟動再 send）。每個 brief 都要寫：
 
 - **目標**：一個明確產出
 - **範圍**：review 寫 diff base 與檔案（例如 `git diff main...HEAD`、MR 編號）；實作寫允許修改的檔案
@@ -31,45 +31,28 @@ templates 的 `command` 用 `zsh -lic 'exec …'` 啟動，nvm 才會載入；�
 - **報告路徑**：`/tmp/hc-reports/<name>.md`
 - **回報對象**：`$HC_TERMINAL_ID`（Codex 不需要）
 
-`--name` 在所有 live terminal 之間必須唯一，同時可能有好幾個 Claude session 在派工，所以名稱和報告路徑都帶上 `$HC_TERMINAL_ID`。派工前先刪掉舊報告，免得子 agent 失敗時把上次的報告當成這次的結果（`sp` / `tb` 見下方「顯示位置」）：
+`--name` 在所有 live terminal 之間必須唯一，同時可能有好幾個 Claude session 在派工，所以名稱和報告路徑都帶上 `$HC_TERMINAL_ID`。派工前先刪掉舊報告，免得子 agent 失敗時把上次的報告當成這次的結果：
 
 ```sh
 n="rv-claude-$HC_TERMINAL_ID"; r="/tmp/hc-reports/$n.md"
 mkdir -p /tmp/hc-reports && rm -f "$r"
-hc run --bg --name "$n" --cwd "$PWD" \
-  ${sp:+--label=herdr.space=$sp} ${tb:+--label=herdr.tab=$tb} \
-  reviewer-claude "範圍：git diff main...HEAD。報告寫到 $r，完成後回報給 $HC_TERMINAL_ID。"
+~/.claude/skills/delegate/scripts/run.sh --cwd "$PWD" \
+  "$n" reviewer-claude "範圍：git diff main...HEAD。報告寫到 $r，完成後回報給 $HC_TERMINAL_ID。"
 ```
 
-`--bg` 照留：它只是讓 `hc run` 立刻返回，不影響顯示。`--label=K=V` 要寫成一個參數：zsh 不會拆開未加引號的展開，寫成 `--label K=V` 會被當成同一個參數。
+同一批的子 agent 放在同一次呼叫裡，每個依序給 `NAME TEMPLATE TASK` 三個參數；分成多次呼叫會讓分配算錯。輸出每行是 `<name> <address> <tab 名稱>`；stderr 有警告時（hc run 失敗、子 agent 沒進到 tab、留下 placeholder）先處理再往下走。
 
 ## 顯示位置
 
-子 agent 要以 pane 顯示在 parent 所在的 space，不能隱藏在背景：沒帶 `herdr.space` label 的 terminal 不會出現在 Herdr 視窗。`sp` / `tb` 照下面的分配規則決定；`sp` 是空的（parent 不在 Herdr 視窗裡）就不帶 label。
+`run.sh` 會把子 agent 以 pane 顯示在 parent 所在的 space，不會切走使用者正在看的畫面。分配規則（一個 Claude / Codex pane 至少要約 80 欄寬才讀得下去）：
 
-```sh
-j=$(hc get --json "$HC_TERMINAL_ID")
-sp=$(jq -r '.labels["herdr.space"] // empty' <<<"$j"); ptb=$(jq -r '.labels["herdr.tab"] // empty' <<<"$j")
-tabsize() { herdr-app ls | jq --arg id "$1" '[.spaces[].tabs[] | select(.id==$id) | .terminals[]] | length'; }
-```
+- **parent 的 tab 最多 2 個 pane**：放得下這一批就 split 在 parent 旁邊（通常是只派 1 個）。
+- **放不下就整批放進派工 tab**：名稱 `派工 $HC_TERMINAL_ID`，每個最多 3 個 pane。先補同名、還沒滿的 tab，剩下的開新 tab 平均分（4 個分 2+2）。
+- parent 不在任何 Herdr space 裡時，子 agent 會隱藏執行，stderr 會警告。
 
-分配規則（一個 Claude / Codex pane 至少要約 80 欄寬才讀得下去）：
+parent 的位置以 `herdr-app ls` 為準，`herdr.space` / `herdr.tab` label 只當 fallback（只帶 space label 啟動的 terminal 不會有 tab label）。新 tab 用 `tab.new --focus false` 建立，附帶的 placeholder shell 要等子 agent 確實出現在 tab 裡才能 kill，先 kill 的話 tab 會變空、自動關掉；Herdr 要幾秒才會放進去，`run.sh` 最多等 30 秒，所以下一批計數時前一批已經在畫面上。子 agent 全部 `hc kill` 後派工 tab 會自動關閉；關掉子 agent 的 pane 也會結束它。
 
-- **parent 的 tab 最多 2 個 pane**。`tabsize "$ptb"` 加上這批要派的數量 ≤ 2 時（通常是只派 1 個、tab 裡只有 parent），用 `tb=$ptb`，子 agent 會 split 在 parent 旁邊。
-- **超過就整批放進派工 tab**，名稱 `派工 $HC_TERMINAL_ID`，每個最多 3 個 pane。先用 `herdr-app ls` 找同名、還沒滿的 tab 補進去，剩下的開新 tab，數量平均分（4 個分 2+2、5 個分 3+2），不要一個塞滿、一個只放 1 個。
-- 不要用只帶 `herdr.space` 不帶 `herdr.tab` 的方式開新 tab：每個子 agent 都會各開一個沒名字的 tab，而且 Herdr 不會把 tab id 回寫到 label。
-
-開新的派工 tab 用 `tab.new --focus false`，它會立刻回傳 tab id，也不會切走使用者的畫面。它會附帶一個 placeholder shell，要等第一個子 agent 出現在 tab 裡之後才能 kill：先 kill 的話 tab 會變空而自動關掉。Herdr 需要幾秒才會把子 agent 放進 tab：
-
-```sh
-new=$(herdr-app do tab.new --space "$sp" --name "派工 $HC_TERMINAL_ID" --folder "$PWD" --focus false)
-tb=$(jq -r .tab <<<"$new"); ph=$(jq -r .terminal <<<"$new")
-# 用上面的 hc run 派第一個子 agent（帶 --label=herdr.tab=$tb），然後：
-for i in {1..60}; do [ "$(tabsize "$tb")" -ge 2 ] && break; done
-[ "$(tabsize "$tb")" -ge 2 ] && { hc kill "$ph"; hc rm "$ph"; }
-```
-
-迴圈結束時子 agent 還沒出現，就保留 placeholder，用 `hc get <name>` 確認子 agent 是 live 再處理。子 agent 全部 `hc kill` 後，派工 tab 會自動關閉；關掉子 agent 的 pane 也會結束它。
+不要繞過 `run.sh` 直接 `hc run`：沒帶 `herdr.space` label 的子 agent 會隱藏，只帶 space 不帶 tab 會讓每個子 agent 各開一個沒名字的 tab。
 
 `--cwd` 必須是已經 trust 過的資料夾，否則子 agent 會卡在 trust 對話框（`first_message.sent: false`、status `blocked`）。技術上可以用 `hc keys` 按，但 trust 是使用者的決定，這份 skill 優先於 `hc --skill` 的復原步驟：不要自己按，請使用者到那個 pane 處理。處理完先 `hc read` 確認任務沒送到，再手動 `hc send` 任務，不要盲目重送。
 
@@ -83,7 +66,7 @@ for i in {1..60}; do [ "$(tabsize "$tb")" -ge 2 ] && break; done
 
 ## 交叉 review
 
-1. 同時開 `reviewer-claude` 和 `reviewer-codex`，用同一份範圍描述，各自寫不同的報告檔。
+1. 用同一次 `run.sh` 開 `reviewer-claude` 和 `reviewer-codex`，用同一份範圍描述，各自寫不同的報告檔。
 2. 照「收結果」等到兩個 reviewer 都結束（Claude 的 `hc send` 會讓 wait 提早返回），再讀兩份報告。
 3. 合併：兩邊都報的列為高信心；只有一邊報的，自己讀程式碼驗證後再決定保留或丟掉；不要只把兩份清單串起來。
 4. 給使用者的結果標明每個 finding 來自哪個 reviewer、驗證後的判斷。
