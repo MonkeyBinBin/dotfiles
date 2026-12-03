@@ -40,7 +40,7 @@ mkdir -p /tmp/hc-reports && rm -f "$r"
   "$n" reviewer-claude "範圍：git diff main...HEAD。報告寫到 $r，完成後回報給 $HC_TERMINAL_ID。"
 ```
 
-同一批的子 agent 放在同一次呼叫裡，每個依序給 `NAME TEMPLATE TASK` 三個參數；分成多次呼叫會讓分配算錯。輸出每行是 `<name> <address> <tab 名稱>`；stderr 有警告時（hc run 失敗、子 agent 沒進到 tab、留下 placeholder）先處理再往下走。
+同一批的子 agent 放在同一次呼叫裡，每個依序給 `NAME TEMPLATE TASK` 三個參數；分成多次呼叫會讓分配算錯，同一個 parent 也不要平行呼叫兩次 `run.sh`（兩邊會搶同一個空位）。輸出每行是 `<name> <address|FAILED> <tab 名稱|hidden|->`。結束碼：`0` 全部成功；`1` 一個都沒派（參數錯、讀不到 Herdr 視窗或 parent 資訊、`tab.new` 失敗）；`3` 部分失敗：有子 agent 沒啟動、任務沒送到（畫面上卡著對話框，例如 trust 或 Codex 更新提示，照下面 trust 的規則交給使用者），或沒進到 tab。`3` 時看 stderr，只重試失敗的那幾個，已啟動的不要重派。
 
 ## 顯示位置
 
@@ -48,9 +48,9 @@ mkdir -p /tmp/hc-reports && rm -f "$r"
 
 - **parent 的 tab 最多 2 個 pane**：放得下這一批就 split 在 parent 旁邊（通常是只派 1 個）。
 - **放不下就整批放進派工 tab**：名稱 `派工 $HC_TERMINAL_ID`，每個最多 3 個 pane。先補同名、還沒滿的 tab，剩下的開新 tab 平均分（4 個分 2+2）。
-- parent 不在任何 Herdr space 裡時，子 agent 會隱藏執行，stderr 會警告。
+- 確認 parent 沒有 Herdr space 時，子 agent 會隱藏執行，stderr 會警告；讀不到視窗或 parent 資訊時直接失敗，不會降級成隱藏。
 
-parent 的位置以 `herdr-app ls` 為準，`herdr.space` / `herdr.tab` label 只當 fallback（只帶 space label 啟動的 terminal 不會有 tab label）。新 tab 用 `tab.new --focus false` 建立，附帶的 placeholder shell 要等子 agent 確實出現在 tab 裡才能 kill，先 kill 的話 tab 會變空、自動關掉；Herdr 要幾秒才會放進去，`run.sh` 最多等 30 秒，所以下一批計數時前一批已經在畫面上。子 agent 全部 `hc kill` 後派工 tab 會自動關閉；關掉子 agent 的 pane 也會結束它。
+parent 的位置以 `herdr-app ls` 為準；視窗裡找不到 parent 時只用 `herdr.space` label 當 fallback，這時無法確認 parent 的 tab 有多少 pane，一律放派工 tab（tab label 可能已經過時，不採用）。新 tab 用 `tab.new --focus false` 建立，附帶的 placeholder shell 要等子 agent 確實出現在 tab 裡才能 kill，先 kill 的話 tab 會變空、自動關掉；Herdr 要幾秒才會放進去，`run.sh` 最多等 30 秒，正常情況下一批計數時前一批已經在畫面上（逾時會回 `3`）。子 agent 全部 `hc kill` 後派工 tab 會自動關閉；關掉子 agent 的 pane 也會結束它。
 
 不要繞過 `run.sh` 直接 `hc run`：沒帶 `herdr.space` label 的子 agent 會隱藏，只帶 space 不帶 tab 會讓每個子 agent 各開一個沒名字的 tab。
 
