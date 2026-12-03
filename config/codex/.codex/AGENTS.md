@@ -42,7 +42,7 @@
 - 覺得我的做法有問題或有更好解法，用一句話點出，然後照原本要求繼續做完
 - 卡住或部分做不到時，其他部分做完，明確說哪些沒做、為什麼；不要自己把範圍縮掉
 - 派 subagent（不論用 Agent tool、`hc` 或 herdr）只用在真正獨立、可平行的大塊工作（例如跨多檔案的廣泛調查）。幾個 tool call 能做完的不要派，一個能做完就不要開多個
-- 用 hc 或 herdr 派 Claude 時，先開 shell、等就緒後再在裡面跑 `claude`：hc 用不帶指令的 `hc run`（macOS 上是 login shell）再 `hc send`；herdr 開不帶 `argv` 的 pane。不要用 `hc run claude ...` 或 `argv` 直接啟動：那樣會跳過 shell，nvm 不會載入，hook 與 MCP 會找不到 `node`／`npx`
+- 用 hc 或 herdr 派 Claude 或 Codex 時，一定要經過互動式 login shell，nvm 才會載入（它在 `.zshrc` 載入，hc core 只擷取 `.zprofile`；兩者都裝在 nvm 底下）：用 template，或寫成 `zsh -lic 'exec claude …'`／`zsh -lic 'exec codex …'`；也可以先開不帶指令的 `hc run`／不帶 `argv` 的 pane，就緒後再送指令。不要用 `hc run claude …`、`hc run codex …` 或 `--argv '["claude"]'` 直接啟動：會找不到 `node`，Codex 直接起不來，Claude 的 hook 與 MCP 會找不到 `node`／`npx`
 
 ## Tool-use 邊界
 
