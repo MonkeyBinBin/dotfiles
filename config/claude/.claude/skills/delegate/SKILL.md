@@ -40,7 +40,9 @@ mkdir -p /tmp/hc-reports && rm -f "$r"
   "$n" reviewer-claude "範圍：git diff main...HEAD。報告寫到 $r，完成後回報給 $HC_TERMINAL_ID。"
 ```
 
-同一批的子 agent 放在同一次呼叫裡，每個依序給 `NAME TEMPLATE TASK` 三個參數；分成多次呼叫會讓分配算錯，同一個 parent 也不要平行呼叫兩次 `run.sh`（兩邊會搶同一個空位）。輸出每行是 `<name> <address|FAILED> <tab 名稱|hidden|->`。結束碼：`0` 全部成功；`1` 一個都沒派（參數錯、讀不到 Herdr 視窗或 parent 資訊、`tab.new` 失敗）；`3` 部分失敗：有子 agent 沒啟動、任務沒送到（畫面上卡著對話框，例如 trust 或 Codex 更新提示，照下面 trust 的規則交給使用者），或沒進到 tab。`3` 時看 stderr，只重試失敗的那幾個，已啟動的不要重派。
+同一批的子 agent 放在同一次呼叫裡，每個依序給 `NAME TEMPLATE TASK` 三個參數；分成多次呼叫會讓分配算錯，同一個 parent 也不要平行呼叫兩次 `run.sh`（兩邊會搶同一個空位）。輸出每行是 `<name> <address|FAILED|UNKNOWN> <tab 名稱|hidden|->`。結束碼：`0` 全部成功；`1` 沒有任何子 agent 啟動（參數錯、讀不到 Herdr 視窗或 parent 資訊、`tab.new` 失敗、全部 `hc run` 失敗）；`3` 部分失敗：有子 agent 沒啟動、任務沒送到（畫面上卡著對話框，例如 trust 或 Codex 更新提示，照下面 trust 的規則交給使用者）、沒進到 tab，或 placeholder 清不掉；`130` 被中斷。`3` 時看 stderr，只重試 `FAILED` 的那幾個，已啟動的不要重派；`UNKNOWN` 是 `hc run` 成功但回應讀不懂，先用 `hc ls` 確認有沒有啟動再決定。
+
+template 會依序啟動，每個最多等 60 秒 readiness，再加上最多 30 秒等子 agent 進 tab：呼叫 `run.sh` 時 Bash timeout 設 `600000`，不要用預設的 120 秒，被砍掉時剩下的子 agent 不會啟動。
 
 ## 顯示位置
 
