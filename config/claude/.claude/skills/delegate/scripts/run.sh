@@ -180,7 +180,8 @@ done
 cleanup
 
 # --- even out pane widths of destination tabs on screen (Herdr halves the last pane per
-# adoption; pane.resize cannot reach a background tab, which rebalance.sh skips with 2)
+# adoption; pane.resize cannot reach a background tab, which rebalance.sh skips with 2 and the
+# Herdr mod picks up when it shows; 3 means that mod already has the tab)
 for tid in ${(u)dest}; do
   [[ -n $tid ]] || continue
   "${0:A:h}/rebalance.sh" "$tid"
