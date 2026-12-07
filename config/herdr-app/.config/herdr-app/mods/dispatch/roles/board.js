@@ -20,6 +20,8 @@
 // the window, since only it knows where it is, and moves it when it grows).
 // When the panel would leave the pane narrower than MAIN_MIN, the track map steps aside while it's open and comes back
 // when it closes; showing the track map again yourself (cmd-b) keeps it for that opening.
+// A delegate tab ("派工 …") gets its panes evened out when it shows (kit/rebalance.js runs the delegate skill's
+// rebalance.sh), since Herdr halves the last pane for each child and can't resize a tab off screen.
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { spaces, run, playSound, checking, setAgentOrder, openOverlay, closeOverlay, nextCommand, shared, setShared, layout } from "herdr";
@@ -28,6 +30,7 @@ import { Flaps, flapText, pages, tile } from "../flap.js";
 import { ICON, INK, LAMP, STATUS_INK, WORD, boardOrder, clockAt, lineName, lineTitle, since, trains } from "../state.js";
 import { PA } from "../kit/pa.js";
 import { Alerts } from "../kit/alerts.js";
+import { Rebalance } from "../kit/rebalance.js";
 
 // 18 wide: Cubic 11's widest capitals (M, W) are about 18 px at 22 px and would be clipped by a narrower flap
 const LOOK = { w: 18, h: 28, size: 22, gap: 2, color: INK.cream };
@@ -87,6 +90,8 @@ export class Board {
     this.look = TIERS[0];
     // the PA's chimes when an agent arrives or comes to a signal stop (scripts/herdr-sub/dispatch-chime.mjs)
     this.alerts = new Alerts({ done: "mods/dispatch/sounds/done.mp3", blocked: "mods/dispatch/sounds/blocked.mp3" });
+    // a delegate tab's panes evened out when it shows (kit/rebalance.js)
+    this.rebalance = new Rebalance();
     // a search left open by an earlier run is gone now; forget it
     cx.timer.after(0, () => setShared(OPEN_KEY, null));
     cx.spawn(async () => {
@@ -364,6 +369,7 @@ export class Board {
     const all = boardOrder(trains());
     setAgentOrder(all.map((t) => t.agent.address));
     this.alerts.watch();
+    this.rebalance.watch(cx);
     const root = layout();
     const height = this.fitHeight(root, all.length), { width } = this.size;
     this.hangPa(cx);

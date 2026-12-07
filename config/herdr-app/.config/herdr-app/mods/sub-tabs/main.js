@@ -1,13 +1,15 @@
 // The sub's tab bar along the top hull edge: Herdr's tabs mod (cloned from 0.1.12), each tab a stencil plate
 // riveted on the hull (the shown one brass, the rest steel) with its status lamp, + and the side panel buttons as
 // plates too, and a brass porthole badge at the right end (click: the captain's log). Behaviour is unchanged: select, drag to move,
-// double-click to rename, right-click menu, + menu, side panel buttons remembered per space. An unnamed tab goes by its
+// double-click to rename, right-click menu, + menu, side panel buttons remembered per space. A delegate tab ("派工 …")
+// gets its panes evened out when it shows (kit/rebalance.js). An unnamed tab goes by its
 // agent's title. Key commands (keys.json): sub-tabs.files, .changes, .log, .radio, .keys, .new, .agent1-9, which goes to contact C1-C9, and .sos, which goes to the next one waiting on the person.
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
 import { battleLight, onAlert } from "./kit/battle-light.js";
 import { byContact } from "./kit/contacts.js";
 import { Alerts } from "./kit/alerts.js";
+import { Rebalance } from "./kit/rebalance.js";
 import { sosEscorts } from "./kit/escorts.js";
 import { framed } from "./kit/frame.js";
 import { sprite } from "./kit/sprite.js";
@@ -39,6 +41,8 @@ export default class Tabs extends View {
     this.panels = JSON.parse(localStorage.getItem("panels") ?? "{}");
     // the sub's 8-bit fanfare and alarm when an agent finishes or needs you (scripts/herdr-sub/sfx.mjs)
     this.alerts = new Alerts({ done: "mods/sub/sounds/done.mp3", blocked: "mods/sub/sounds/blocked.mp3" });
+    // a delegate tab's panes evened out when it shows (kit/rebalance.js)
+    this.rebalance = new Rebalance();
     cx.spawn(async () => {
       for (;;) this.command(await nextCommand());
     });
@@ -123,8 +127,9 @@ export default class Tabs extends View {
     localStorage.setItem("panels", JSON.stringify(this.panels));
   }
 
-  render() {
+  render(cx) {
     this.alerts.watch();
+    this.rebalance.watch(cx);
     const t = theme();
     const space = spaces().find(p => p.active);
     const shown = space?.tabs ?? [];
