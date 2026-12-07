@@ -11,6 +11,8 @@
 #   - parent confirmed to have no Herdr space: children run hidden (warned)
 # Waits until every child is in its tab before removing tab.new's placeholder shell,
 # so the next batch counts panes correctly. Do not run two batches of one parent in parallel.
+# Then evens out pane widths (rebalance.sh) of destination tabs that are on screen; background
+# tabs keep Herdr's halving layout because pane.resize cannot reach them.
 #
 # Output: one line per child: "<name> <address|FAILED|UNKNOWN> <tab name|hidden|->".
 # Exit: 0 all fine; 1 no child started; 3 partial failure (see stderr); 130 interrupted.
@@ -176,6 +178,14 @@ for i in {1..$n}; do
 done
 
 cleanup
+
+# --- even out pane widths of destination tabs on screen (Herdr halves the last pane per
+# adoption; pane.resize cannot reach a background tab, which rebalance.sh skips with 2)
+for tid in ${(u)dest}; do
+  [[ -n $tid ]] || continue
+  "${0:A:h}/rebalance.sh" "$tid"
+  (( $? == 1 )) && print -u2 "run.sh: could not even out the panes of ${tname[$tid]:-$tid}; layout left as is"
+done
 
 # --- late delivery check (a launch reply can predate a failed send)
 for i in {1..$n}; do

@@ -54,6 +54,8 @@ template 會依序啟動，每個最多等 60 秒 readiness，再加上最多 30
 
 parent 的位置以 `herdr-app ls` 為準；視窗裡找不到 parent 時只用 `herdr.space` label 當 fallback，這時無法確認 parent 的 tab 有多少 pane，一律放派工 tab（tab label 可能已經過時，不採用）。新 tab 用 `tab.new --focus false` 建立，附帶的 placeholder shell 要等子 agent 確實出現在 tab 裡才能 kill，先 kill 的話 tab 會變空、自動關掉；Herdr 要幾秒才會放進去，`run.sh` 最多等 30 秒，正常情況下一批計數時前一批已經在畫面上（逾時會回 `3`）。子 agent 全部 `hc kill` 後派工 tab 會自動關閉；關掉子 agent 的 pane 也會結束它。
 
+Herdr 每收養一個子 agent 就把 tab 最後一個 pane 往右切一半，不會平均（3 個子 agent 進新 tab，kill placeholder 後約 75/12/12）。`run.sh` 最後會對「當下在畫面上」的目標 tab 跑 `scripts/rebalance.sh <tab id>` 把寬度平均；背景 tab（新開的派工 tab 都是）`pane.resize` 會回 `that pane isn't on screen`，維持 Herdr 的切法，切過去後可以手動跑一次 `rebalance.sh`。背景 tab 在顯示前子 agent 是用 hc 預設的 200 欄畫面啟動，顯示後才 resize。
+
 不要繞過 `run.sh` 直接 `hc run`：沒帶 `herdr.space` label 的子 agent 會隱藏，只帶 space 不帶 tab 會讓每個子 agent 各開一個沒名字的 tab。
 
 `--cwd` 必須是已經 trust 過的資料夾，否則子 agent 會卡在 trust 對話框（`first_message.sent: false`、status `blocked`）。技術上可以用 `hc keys` 按，但 trust 是使用者的決定，這份 skill 優先於 `hc --skill` 的復原步驟：不要自己按，請使用者到那個 pane 處理。處理完先 `hc read` 確認任務沒送到，再手動 `hc send` 任務，不要盲目重送。
