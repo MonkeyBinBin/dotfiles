@@ -4,8 +4,15 @@
 # intentionally not listed: they already run sandboxed without prompts.
 # Codex writes "always allow" approvals to default.rules, which stays unmanaged.
 
+# --- allow (Claude "allow"): git writes and push ---
+# The sandbox keeps .git read-only and blocks network, so these would otherwise
+# need an escalation round trip on every call. Whether to commit or push at all
+# is governed by AGENTS.md; force push stays forbidden below (forbidden wins).
+prefix_rule(pattern = ["git", "add"], decision = "allow", match = ["git add -- a.txt", "git add -A"])
+prefix_rule(pattern = ["git", "commit"], decision = "allow", match = ["git commit -m msg"])
+prefix_rule(pattern = ["git", "push"], decision = "allow", match = ["git push origin main"])
+
 # --- prompt (Claude "ask") ---
-prefix_rule(pattern = ["git", "push"], decision = "prompt", match = ["git push origin main"])
 prefix_rule(pattern = ["git", "rebase"], decision = "prompt")
 prefix_rule(pattern = ["rm"], decision = "prompt", match = ["rm -r build"])
 

@@ -46,7 +46,8 @@
       "Bash(npx eslint *)",
       "Bash(npx tsc)",
       "Bash(npx eslint)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(git push *)"
     ],
     "deny": [
       "Bash(rm -rf *)",
@@ -81,7 +82,6 @@
       "Read(**/*.key)"
     ],
     "ask": [
-      "Bash(git push *)",
       "Bash(git rebase *)",
       "Bash(rm *)"
     ],
