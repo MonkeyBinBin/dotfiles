@@ -3,7 +3,8 @@
 #
 # 規則：
 # - env：example 的 key 覆蓋 user（recursive merge），其餘保留
-# - permissions.allow / permissions.deny：取聯集去重，使用者自訂條目保留
+# - permissions.allow / permissions.ask / permissions.deny：取聯集去重，使用者自訂條目保留
+# - permissions.disableBypassPermissionsMode：example 有則覆蓋 user（安全性設定由 dotfiles 管理）
 # - hooks：對每個事件以 hook command 字串為冪等鍵，example 條目若 user 已有則跳過，否則 append
 # - statusLine：example 有則整個覆蓋 user（status line 腳本由 dotfiles 管理）
 # - example 沒有的頂層 key（如 plugins、mcpServers）一律不動
@@ -34,8 +35,14 @@ def merge_hooks($u; $e):
 | (if $example.permissions.allow
      then .permissions.allow = union_arrays($user.permissions.allow; $example.permissions.allow)
      else . end)
+| (if $example.permissions.ask
+     then .permissions.ask = union_arrays($user.permissions.ask; $example.permissions.ask)
+     else . end)
 | (if $example.permissions.deny
      then .permissions.deny = union_arrays($user.permissions.deny; $example.permissions.deny)
+     else . end)
+| (if $example.permissions.disableBypassPermissionsMode
+     then .permissions.disableBypassPermissionsMode = $example.permissions.disableBypassPermissionsMode
      else . end)
 | (if $example.hooks then .hooks = merge_hooks($user.hooks; $example.hooks) else . end)
 | (if $example.statusLine then .statusLine = $example.statusLine else . end)
