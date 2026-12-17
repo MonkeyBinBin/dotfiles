@@ -14,7 +14,7 @@
 | `herdr-app`   | Herdr app 介面（潛艇 layout、mods、快捷鍵與個人設定） | `~/.config/herdr-app/`（mods 為複製，見「Herdr app 介面」） |
 | `claude`      | Claude Code 系統提示 + output styles + hooks 範本 + status line | `~/.claude/CLAUDE.md`、`~/.claude/output-styles/`、`~/.claude/statusline.sh` |
 | `claude-mods` | Claude Code mods（hooks plugin：pane、band 等） | `~/.claude/mods/<mod>/` → 目錄 symlink |
-| `codex`       | Codex CLI 系統提示                             | `~/.codex/AGENTS.md`                              |
+| `codex`       | Codex CLI 系統提示 + 指令 rules + 權限設定範本 | `~/.codex/AGENTS.md`、`~/.codex/rules/dotfiles.rules` |
 | `hammerspoon` | Hammerspoon macOS 自動化                       | `~/.hammerspoon/`                                 |
 | `ripgrep`     | ripgrep 搜尋工具設定                           | `~/.ripgreprc`                                    |
 | `git`         | 全域 git ignore（XDG 路徑，免設定 git config） | `~/.config/git/ignore`                            |
@@ -139,10 +139,15 @@ Codex 的 `hooks.json` 已由 stow 部署，按以下步驟完成設定：
   ```
 - **Claude Code**：執行 `./scripts/stow-wrap.sh claude` 時，`stow-wrap` 會自動呼叫 `scripts/sync-ai-cli-settings.sh`：
   - `~/.<tool>/settings.json` 不存在 → 直接複製 `.example` 範本
-  - 已存在 → 用 `jq` 智慧合併：`permissions.allow`/`deny` 取聯集去重；`hooks` 以 command 字串為鍵冪等附加；`env` 同 key 以範本為準。`plugins`、`mcpServers` 等使用者自訂內容完全保留
-  - 合併前會建立 `settings.json.bak.YYYYMMDD-HHMMSS` 備份
+  - 已存在 → 用 `jq` 智慧合併：`permissions.allow`/`ask`/`deny` 取聯集去重；`hooks` 以 command 字串為鍵冪等附加；`env` 同 key 以範本為準。`plugins`、`mcpServers` 等使用者自訂內容完全保留
+  - 合併前會建立 `settings.json.bak.YYYYMMDD-HHMMSS` 備份；結果與原檔相同時不寫入
+- **Codex CLI 權限**：執行 `./scripts/stow-wrap.sh codex` 時同樣會呼叫 sync，對象是 `~/.codex/config.toml`：
+  - `config.toml.example` 列出的頂層 key（`approval_policy`、`approvals_reviewer`、`default_permissions`）與 `[permissions.<profile>]` 表格以範本為準覆蓋，其餘內容（專案信任、MCP、cmux hooks、desktop 狀態）原樣保留
+  - 因 `default_permissions` 不能與舊機制並存，合併時會移除 `sandbox_mode` 與 `[sandbox_workspace_write]`
+  - 由 `scripts/lib/merge-codex-config.py` 執行（需 `python3`），合併後會重新解析並確認非管理內容未變動
+  - 指令規則 `~/.codex/rules/dotfiles.rules` 由 stow 部署，對應 Claude 的 `ask`/`deny`。Codex 會把「永遠允許」的核准寫進 `default.rules`，該檔不納入 dotfiles
 
-> Claude Code 的 `settings.json` 含機器專屬設定（plugins、MCP servers），無法整檔由 stow 管理，故改採「不存在則複製、已存在則合併」策略。`jq` 為必要相依（`brew install jq`）。可用 `--dry-run` 預覽合併動作。
+> Claude Code 的 `settings.json` 與 Codex 的 `config.toml` 含機器專屬設定，無法整檔由 stow 管理，故改採「不存在則複製、已存在則合併」策略。`jq` 為必要相依（`brew install jq`）。可用 `--dry-run` 預覽合併動作。
 
 ### 10. 建立機器專屬設定（選用）
 
@@ -366,7 +371,7 @@ herdr-app check ~/.config/herdr-app/mods/<mod>   # 檢查 mod（只跑初次 ren
 `git pull` 只更新 repo 內的檔案，**無法撤銷既有部署**。從 repo 刪除一個檔案後，其他機器上仍會留下：
 
 - stow 建立的 symlink（pull 後變成 broken symlink）
-- `sync-ai-cli-settings.sh` 合併進 live `~/.claude/settings.json` 的項目（該腳本只增不減）
+- `sync-ai-cli-settings.sh` 合併進 live `~/.claude/settings.json` 的項目（該腳本只增不減）；Codex 的權限 profile 若改名，舊 profile 也會留在 `~/.codex/config.toml`
 - 各工具自己快取的狀態（例如 Codex 的 `[hooks.state]` trusted hash）
 
 因此凡是「下架」性質的變更，都在 `scripts/` 下附一支 `migrate-<YYYYMMDD>-<描述>.sh`，記錄該次變更需要在其他機器上執行的清理步驟。慣例：

@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 同步 AI CLI 工具的 settings.json：
+# 同步 AI CLI 工具的設定檔：
 # - 目標檔不存在 → 直接從 .example 複製
-# - 目標檔已存在 → 用 jq 智慧合併（permissions/hooks 取聯集，不覆蓋使用者自訂的 plugins、MCP servers）
+# - claude：~/.claude/settings.json 用 jq 智慧合併（permissions/hooks 取聯集，不覆蓋 plugins、MCP servers）
+# - codex：~/.codex/config.toml 用 python3 覆蓋範本列出的權限 key 與 profile，其餘內容原樣保留
+# - 合併結果與原檔相同時不寫入、不備份
 #
 # 用法：
 #   scripts/sync-ai-cli-settings.sh [--dry-run] [--debug] [pkg ...]
 #
-# 預設處理 claude 套件，可指定子集合。
+# 預設處理 claude、codex 套件，可指定子集合。
 # 此腳本由 stow-wrap.sh 在部署完 AI CLI 套件後自動呼叫，亦可單獨執行。
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MERGE_FILTER="$REPO_ROOT/scripts/lib/merge-settings.jq"
-DEFAULT_PKGS=(claude)
+CODEX_MERGE="$REPO_ROOT/scripts/lib/merge-codex-config.py"
+DEFAULT_PKGS=(claude codex)
 
 DRY_RUN=0
 DEBUG=0
@@ -24,7 +27,7 @@ while [[ $# -gt 0 ]]; do
     --dry-run|-n) DRY_RUN=1; shift ;;
     --debug)      DEBUG=1; shift ;;
     --help|-h)
-      sed -n '3,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      sed -n '3,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     -*)
@@ -65,8 +68,13 @@ debug() { [[ $DEBUG -eq 1 ]] && printf '[sync-ai-cli-settings][debug] %s\n' "$*"
 
 sync_pkg() {
   local pkg="$1"
-  local example="$REPO_ROOT/config/$pkg/.$pkg/settings.json.example"
-  local target="$HOME/.$pkg/settings.json"
+  local file merger
+  case "$pkg" in
+    codex) file="config.toml";   merger="python3（${CODEX_MERGE}）" ;;
+    *)     file="settings.json"; merger="jq（${MERGE_FILTER}）" ;;
+  esac
+  local example="$REPO_ROOT/config/$pkg/.$pkg/$file.example"
+  local target="$HOME/.$pkg/$file"
 
   debug "pkg=$pkg example=$example target=$target"
 
@@ -88,7 +96,7 @@ sync_pkg() {
 
   # 既存檔合併流程
   if [[ $DRY_RUN -eq 1 ]]; then
-    log "[dry-run] ${pkg}: 將合併 ${example} → ${target}（jq 過濾器：${MERGE_FILTER}）"
+    log "[dry-run] ${pkg}: 將合併 ${example} → ${target}（${merger}）"
     return 0
   fi
 
@@ -97,15 +105,30 @@ sync_pkg() {
   tmp="$(mktemp "${target}.XXXXXX")"
 
   # 先嘗試合併到 tmp，成功再備份原檔並覆蓋
-  if jq --slurpfile ex "$example" -f "$MERGE_FILTER" "$target" > "$tmp"; then
-    cp "$target" "$backup"
-    mv "$tmp" "$target"
-    log "${pkg}: 已合併 settings.json（備份：${backup}）"
+  if merge_into "$pkg" "$example" "$target" > "$tmp"; then
+    if cmp -s "$tmp" "$target"; then
+      rm -f "$tmp"
+      log "${pkg}: ${file} 已是最新，未變更"
+      return 0
+    fi
+    cp -p "$target" "$backup"
+    # 以 cat 覆寫保留原檔權限與 inode（mktemp 建立的檔案權限為 600）
+    cat "$tmp" > "$target"
+    rm -f "$tmp"
+    log "${pkg}: 已合併 ${file}（備份：${backup}）"
   else
     rm -f "$tmp"
-    echo "[sync-ai-cli-settings] $pkg: jq 合併失敗，未變更原檔" >&2
+    echo "[sync-ai-cli-settings] $pkg: 合併失敗，未變更原檔" >&2
     return 1
   fi
+}
+
+merge_into() {
+  local pkg="$1" example="$2" target="$3"
+  case "$pkg" in
+    codex) python3 -I "$CODEX_MERGE" "$example" "$target" ;;
+    *)     jq --slurpfile ex "$example" -f "$MERGE_FILTER" "$target" ;;
+  esac
 }
 
 exit_code=0

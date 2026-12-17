@@ -1,0 +1,28 @@
+# Managed by dotfiles (config/codex/.codex/rules/dotfiles.rules); mirrors the
+# Claude Code ask/deny rules in config/claude/.claude/settings.json.example.
+# "allow" here runs a command OUTSIDE the sandbox, so read-only commands are
+# intentionally not listed: they already run sandboxed without prompts.
+# Codex writes "always allow" approvals to default.rules, which stays unmanaged.
+
+# --- prompt (Claude "ask") ---
+prefix_rule(pattern = ["git", "push"], decision = "prompt", match = ["git push origin main"])
+prefix_rule(pattern = ["git", "rebase"], decision = "prompt")
+prefix_rule(pattern = ["rm"], decision = "prompt", match = ["rm -r build"])
+
+# --- forbidden (Claude "deny") ---
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f"]],
+    decision = "forbidden",
+    justification = "Force push is blocked; ask the user to run it.",
+    match = ["git push -f origin main", "git push --force"],
+)
+prefix_rule(pattern = ["git", "reset", "--hard"], decision = "forbidden", justification = "Destructive; ask the user.")
+prefix_rule(pattern = ["git", "clean", ["-f", "-fd", "-fdx", "-xdf"]], decision = "forbidden", justification = "Destructive; ask the user.")
+prefix_rule(pattern = ["git", "branch", "-D"], decision = "forbidden", justification = "Use `git branch -d` or ask the user.")
+prefix_rule(pattern = ["git", "checkout", "--", "."], decision = "forbidden", justification = "Discards all changes; ask the user.")
+prefix_rule(pattern = ["sudo"], decision = "forbidden")
+prefix_rule(pattern = ["eval"], decision = "forbidden")
+prefix_rule(pattern = ["mkfs"], decision = "forbidden")
+prefix_rule(pattern = ["dd"], decision = "forbidden")
+prefix_rule(pattern = ["npm", "publish"], decision = "forbidden", justification = "Publishing is done by the user.")
+prefix_rule(pattern = ["dotnet", "nuget", "push"], decision = "forbidden", justification = "Publishing is done by the user.")

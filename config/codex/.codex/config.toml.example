@@ -1,0 +1,21 @@
+# Managed by dotfiles: scripts/sync-ai-cli-settings.sh merges these keys into
+# ~/.codex/config.toml. Top-level keys and [permissions.<profile>] tables listed
+# here overwrite the live values; everything else in config.toml is preserved.
+# default_permissions cannot coexist with sandbox_mode / [sandbox_workspace_write],
+# so the merge removes those from the live file.
+
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+default_permissions = "dev"
+
+[permissions.dev]
+description = "Workspace write; secrets denied. Mirrors Claude Code user settings."
+extends = ":workspace"
+
+[permissions.dev.filesystem]
+"~/.ssh" = "deny"
+"~/.aws" = "deny"
+"~/.gnupg" = "deny"
+"~/.config/gh" = "deny"
+"~/.netrc" = "deny"
+"~/.npmrc" = "deny"
