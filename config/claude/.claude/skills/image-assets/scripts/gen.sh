@@ -57,8 +57,13 @@ if [[ -e "$out" && $force -eq 0 ]]; then
   exit 2
 fi
 
-work="${TMPDIR:-/tmp}/image-assets"
-mkdir -p "$work"
+work="${TMPDIR:-/tmp}/image-assets-$(id -u)"
+mkdir -p -m 700 "$work"
+if [[ -L "$work" || ! -d "$work" || ! -O "$work" ]]; then
+  echo "refusing to use $work: not a private directory owned by $(id -un)" >&2
+  exit 2
+fi
+chmod 700 "$work"
 stamp="$(date +%Y%m%d-%H%M%S)-$$"
 
 # --- prompt ---------------------------------------------------------------

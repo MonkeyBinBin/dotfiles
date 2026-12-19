@@ -38,5 +38,5 @@ description: 產圖素材：做簡報、頁面或視覺設計時，用 Codex／a
 
 ## 失敗處理
 
-- `FAIL` 行附有 log 路徑，log 存在 `$TMPDIR/image-assets/`；讀 log 判斷原因，不要用猜的。被 `verify.py` 拒絕的圖會移到同一個目錄，檔名含 `rejected`。
+- `FAIL` 行附有 log 路徑，log 存在 `$TMPDIR/image-assets-<uid>/`；讀 log 判斷原因，不要用猜的。被 `verify.py` 拒絕的圖會移到同一個目錄，檔名含 `rejected`。
 - 常見原因：訂閱額度用完（換 provider 或回報使用者）、未登入（請使用者執行 `! codex login` 或 `! agy login`）、`deco` 沒拿到真正的透明背景（prompt 裡有背景或場景描述時常發生，改寫成單一孤立物件）。
