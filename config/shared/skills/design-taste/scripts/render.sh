@@ -35,11 +35,30 @@ abs_out=$(cd "$(dirname "$out")" && pwd)/$(basename "$out")
 profile=$(mktemp -d)
 trap 'rm -rf "$profile"' EXIT
 
+# Headless Chrome will not lay out a window narrower than ~500px, so phone widths
+# render the page inside an iframe of the exact width, centred, then crop the middle of the shot back down.
+min_w=500
+target="file://$abs_html"
+win_w=$w
+if (( w < min_w )); then
+  win_w=$min_w
+  wrapper="$profile/wrap.html"
+  printf '<!DOCTYPE html><html><body style="margin:0"><iframe src="%s" style="border:0;display:block;margin:0 auto;width:%dpx;height:%dpx"></iframe></body></html>' \
+    "$target" "$w" "$h" > "$wrapper"
+  target="file://$wrapper"
+fi
+
 # virtual-time-budget lets webfonts load and entry animations finish before the shot.
 "$chrome" --headless=new --disable-gpu --hide-scrollbars --no-first-run \
   --user-data-dir="$profile" --force-device-scale-factor=1 \
-  --window-size="$w,$h" --virtual-time-budget=6000 \
-  --screenshot="$abs_out" "file://$abs_html" >/dev/null 2>&1 || true
+  --allow-file-access-from-files \
+  --window-size="$win_w,$h" --virtual-time-budget=6000 \
+  --screenshot="$abs_out" "$target" >/dev/null 2>&1 || true
 
 [[ -s "$abs_out" ]] || { echo "FAIL no screenshot written: $abs_out" >&2; exit 1; }
+
+if (( w < min_w )); then
+  sips -c "$h" "$w" "$abs_out" >/dev/null 2>&1 \
+    || { echo "FAIL could not crop to ${w}px (needs macOS sips)" >&2; exit 1; }
+fi
 echo "OK $abs_out ${w}x${h}"
