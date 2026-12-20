@@ -1,0 +1,28 @@
+/* Warm bento: claim on top, pastel evidence cards below. Validated 2026-12-20 (references/q3-bento).
+   Fonts: https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@400..700&display=swap */
+:root {
+  --font-text: 'Noto Sans TC', Arial, sans-serif;
+  --font-display: 'Space Grotesk', Arial, sans-serif;
+
+  --paper: #F4F1EA;
+  --paper-deep: #EBE2D0;
+  --ink: #16181D;
+  --ink-soft: #4A4741;
+  --muted: #8A857B;
+
+  --accent: #E4501B;
+  --accent-text: #B83D0E;
+  --on-accent: #1C0A02;
+
+  --butter: #FFE3A3;  --butter-ink: #4D3700;  --butter-soft: #6B5210;
+  --sky: #D3E4FF;     --sky-ink: #0E2F5C;     --sky-soft: #2D4D7C;
+  --mint: #CFEBD8;    --mint-ink: #0D3D24;    --mint-soft: #2C5A40;
+  --chart-bar: #3A3D45;
+
+  --radius-card: 32px;
+  --gap: 24px;
+  --ease-rise: cubic-bezier(.2,.7,.2,1);
+
+  /* image-assets --style for this preset */
+  --asset-style: "soft-touch matte clay 3D, palette #FF6B3D #FFD9A0 #BFD8FF #F4F1EA with one dark #16181D accent, key light top-left, soft studio render, gentle contact shadows";
+}

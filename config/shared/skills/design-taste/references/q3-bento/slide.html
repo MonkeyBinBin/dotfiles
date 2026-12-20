@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>Q3 營收成長（design-taste 範例）</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@400..700&display=swap">
+<style>
+html,body{margin:0}
+section{position:relative;width:1920px;height:1080px;overflow:hidden}
+x-shape{display:block;border-radius:50%}
+aside{display:none}
+section.q3 { background:#F4F1EA; color:#16181D; font-family:'Noto Sans TC', Arial, sans-serif; padding:128px 128px 160px; box-sizing:border-box; display:flex; flex-direction:column; }
+.q3 .top { display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid #16181D; padding-bottom:16px; }
+.q3 .eyebrow { font-size:24px; font-weight:700; letter-spacing:.12em; color:#B83D0E; margin:0; }
+.q3 .meta { font-family:'Space Grotesk', Arial, sans-serif; font-size:24px; color:#6E6A62; margin:0; letter-spacing:.04em; }
+.q3 .title { font-size:96px; font-weight:900; line-height:1.1; letter-spacing:-.01em; margin:36px 0 0; }
+.q3 .hero { display:flex; align-items:flex-end; gap:40px; }
+.q3 .big { font-family:'Space Grotesk', Arial, sans-serif; font-size:300px; font-weight:700; line-height:.82; letter-spacing:-.055em; margin:0; }
+.q3 .pct { color:#E4501B; }
+.q3 .lede { font-size:32px; line-height:1.45; color:#4A4741; width:520px; margin:0 0 20px; }
+.q3 .lede b { color:#16181D; font-weight:700; }
+.q3 .halo { position:absolute; left:1315px; top:190px; width:440px; height:440px; background:#EBE2D0; }
+.q3 .deco { position:absolute; left:1210px; top:146px; width:720px; height:480px; object-fit:contain; }
+.q3 .bento { margin-top:auto; display:grid; grid-template-columns:1.75fr 1fr 1fr 1fr; gap:24px; position:relative; }
+.q3 .card { border-radius:32px; padding:30px 32px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; }
+.q3 .card h3 { font-size:24px; font-weight:500; margin:0; display:flex; justify-content:space-between; }
+.q3 .card h3 .idx { font-family:'Space Grotesk', Arial, sans-serif; font-weight:500; opacity:1; }
+.q3 .card .num { font-family:'Space Grotesk', Arial, sans-serif; font-size:80px; font-weight:700; line-height:1; letter-spacing:-.03em; margin:18px 0 10px; }
+.q3 .card .note { font-size:24px; margin:0; }
+.q3 .butter { background:#FFE3A3; color:#4D3700; }
+.q3 .butter .note, .q3 .butter .idx { color:#6B5210; }
+.q3 .sky { background:#D3E4FF; color:#0E2F5C; }
+.q3 .sky .note, .q3 .sky .idx { color:#2D4D7C; }
+.q3 .mint { background:#CFEBD8; color:#0D3D24; }
+.q3 .mint .note, .q3 .mint .idx { color:#2C5A40; }
+.q3 .ink { background:#16181D; color:#F4F1EA; }
+.q3 .ink h3 { align-items:center; }
+.q3 .ink .pill { font-family:'Space Grotesk', Arial, sans-serif; font-size:24px; font-weight:700; background:#E4501B; color:#1C0A02; border-radius:999px; padding:4px 16px; }
+.q3 .bars { display:flex; align-items:flex-end; gap:18px; margin-top:18px; }
+.q3 .col { flex:1; display:flex; flex-direction:column; align-items:center; }
+.q3 .col .v { font-family:'Space Grotesk', Arial, sans-serif; font-size:24px; color:#B9B4AA; margin:0 0 8px; }
+.q3 .col .b { width:100%; background:#3A3D45; border-radius:10px 10px 4px 4px; }
+.q3 .col .q { font-family:'Space Grotesk', Arial, sans-serif; font-size:24px; color:#8F8A80; margin:10px 0 0; white-space:nowrap; }
+.q3 .col.now .v { color:#F4F1EA; font-weight:700; }
+.q3 .col.now .b { background:#E4501B; }
+.q3 .col.now .q { color:#F4F1EA; }
+.q3 .foot { position:absolute; left:128px; bottom:64px; width:1664px; display:flex; justify-content:space-between; }
+.q3 .foot p { font-size:24px; color:#8A857B; margin:0; }
+.q3 .foot .pg { font-family:'Space Grotesk', Arial, sans-serif; }
+@keyframes rise { from { opacity:0; transform:translateY(40px); } }
+@keyframes fade { from { opacity:0; } }
+.q3 .title { animation:rise .6s cubic-bezier(.2,.7,.2,1) both; }
+.q3 .hero { animation:rise .7s .1s cubic-bezier(.2,.7,.2,1) both; }
+.q3 .deco { animation:rise .9s .15s cubic-bezier(.2,.7,.2,1) both; }
+.q3 .halo { animation:fade .9s both; }
+.q3 .card { animation:rise .6s cubic-bezier(.2,.7,.2,1) both; }
+.q3 .card:nth-child(1) { animation-delay:.3s; }
+.q3 .card:nth-child(2) { animation-delay:.38s; }
+.q3 .card:nth-child(3) { animation-delay:.46s; }
+.q3 .card:nth-child(4) { animation-delay:.54s; }
+</style></head><body>
+<section id="q3" class="q3" data-transition="fade">
+<div class="top">
+<p class="eyebrow">2026 Q3 營運回顧</p>
+<p class="meta">REVENUE · YOY</p>
+</div>
+<x-shape kind="ellipse" class="halo" data-alt="decorative"></x-shape>
+<img class="deco" src="growth.png" alt="" data-alt="decorative">
+<h1 class="title">營收成長</h1>
+<div class="hero">
+<p class="big">40<span class="pct">%</span></p>
+<p class="lede">從 182 到 <b>255 百萬</b>，<br>新客與高單價方案同步拉動，<br>連續三季加速。</p>
+</div>
+<div class="bento">
+<div class="card ink">
+<h3><span>季營收（百萬 NT$）</span><span class="pill">+40%</span></h3>
+<div class="bars">
+<div class="col"><p class="v">182</p><div class="b" style="height:100px"></div><p class="q">Q3’25</p></div>
+<div class="col"><p class="v">190</p><div class="b" style="height:104px"></div><p class="q">Q4’25</p></div>
+<div class="col"><p class="v">204</p><div class="b" style="height:112px"></div><p class="q">Q1’26</p></div>
+<div class="col"><p class="v">226</p><div class="b" style="height:124px"></div><p class="q">Q2’26</p></div>
+<div class="col now"><p class="v">255</p><div class="b" style="height:140px"></div><p class="q">Q3’26</p></div>
+</div>
+</div>
+<div class="card butter">
+<h3><span>新客佔比</span><span class="idx">01</span></h3>
+<p class="num">52%</p>
+<p class="note">首次過半</p>
+</div>
+<div class="card sky">
+<h3><span>留存率</span><span class="idx">02</span></h3>
+<p class="num">88%</p>
+<p class="note">較上季 +4 pt</p>
+</div>
+<div class="card mint">
+<h3><span>新市場</span><span class="idx">03</span></h3>
+<p class="num">3 國</p>
+<p class="note">越南・泰國・馬來西亞</p>
+</div>
+</div>
+<div class="foot">
+<p>資料：範例數據，僅供版面驗證</p>
+<p class="pg">03</p>
+</div>
+<aside>營收年增 40%，主要來自新客與高單價方案；三張卡片是佐證。</aside>
+</section>
+</body></html>

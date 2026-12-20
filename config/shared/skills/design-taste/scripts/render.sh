@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Screenshot a local HTML file with headless Chrome for visual self-review.
+# Usage: render.sh <file.html> <out.png> [WIDTHxHEIGHT]   (default 1920x1080)
+set -euo pipefail
+
+if [[ $# -lt 2 ]]; then
+  echo "usage: $(basename "$0") <file.html> <out.png> [WIDTHxHEIGHT]" >&2
+  exit 2
+fi
+
+html=$1
+out=$2
+size=${3:-1920x1080}
+
+[[ -f "$html" ]] || { echo "FAIL no such file: $html" >&2; exit 1; }
+[[ "$size" =~ ^([0-9]+)x([0-9]+)$ ]] || { echo "FAIL size must be WIDTHxHEIGHT: $size" >&2; exit 2; }
+w=${BASH_REMATCH[1]}
+h=${BASH_REMATCH[2]}
+
+chrome=${CHROME:-}
+if [[ -z "$chrome" ]]; then
+  for c in \
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+    "/Applications/Chromium.app/Contents/MacOS/Chromium" \
+    "$(command -v google-chrome 2>/dev/null || true)" \
+    "$(command -v chromium 2>/dev/null || true)"; do
+    [[ -n "$c" && -x "$c" ]] && { chrome=$c; break; }
+  done
+fi
+[[ -n "$chrome" ]] || { echo "FAIL Chrome not found; set CHROME=/path/to/chrome" >&2; exit 1; }
+
+abs_html=$(cd "$(dirname "$html")" && pwd)/$(basename "$html")
+mkdir -p "$(dirname "$out")"
+abs_out=$(cd "$(dirname "$out")" && pwd)/$(basename "$out")
+profile=$(mktemp -d)
+trap 'rm -rf "$profile"' EXIT
+
+# virtual-time-budget lets webfonts load and entry animations finish before the shot.
+"$chrome" --headless=new --disable-gpu --hide-scrollbars --no-first-run \
+  --user-data-dir="$profile" --force-device-scale-factor=1 \
+  --window-size="$w,$h" --virtual-time-budget=6000 \
+  --screenshot="$abs_out" "file://$abs_html" >/dev/null 2>&1 || true
+
+[[ -s "$abs_out" ]] || { echo "FAIL no screenshot written: $abs_out" >&2; exit 1; }
+echo "OK $abs_out ${w}x${h}"
