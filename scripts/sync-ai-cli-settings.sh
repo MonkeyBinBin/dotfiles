@@ -5,18 +5,20 @@ set -euo pipefail
 # - 目標檔不存在 → 直接從 .example 複製
 # - claude：~/.claude/settings.json 用 jq 智慧合併（permissions/hooks 取聯集，不覆蓋 plugins、MCP servers）
 # - codex：~/.codex/config.toml 用 python3 覆蓋範本列出的權限 key 與 profile，其餘內容原樣保留
+# - antigravity：~/.gemini/antigravity-cli/settings.json 與 claude 共用 jq 合併規則（permissions 取聯集）；
+#   agy 的權限規則不展開 ~，範本中的 `(~/` 會先替換成 $HOME；新建檔案權限設為 600（與 agy 自建時相同）
 # - 合併結果與原檔相同時不寫入、不備份
 #
 # 用法：
 #   scripts/sync-ai-cli-settings.sh [--dry-run] [--debug] [pkg ...]
 #
-# 預設處理 claude、codex 套件，可指定子集合。
+# 預設處理 claude、codex、antigravity 套件，可指定子集合。
 # 此腳本由 stow-wrap.sh 在部署完 AI CLI 套件後自動呼叫，亦可單獨執行。
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MERGE_FILTER="$REPO_ROOT/scripts/lib/merge-settings.jq"
 CODEX_MERGE="$REPO_ROOT/scripts/lib/merge-codex-config.py"
-DEFAULT_PKGS=(claude codex)
+DEFAULT_PKGS=(claude codex antigravity)
 
 DRY_RUN=0
 DEBUG=0
@@ -27,7 +29,7 @@ while [[ $# -gt 0 ]]; do
     --dry-run|-n) DRY_RUN=1; shift ;;
     --debug)      DEBUG=1; shift ;;
     --help|-h)
-      sed -n '3,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      sed -n '3,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     -*)
@@ -63,18 +65,24 @@ if [[ ! -f "$MERGE_FILTER" ]]; then
   exit 1
 fi
 
+EXPANDED_EXAMPLE="$(mktemp)"
+trap 'rm -f "$EXPANDED_EXAMPLE"' EXIT
+
 log() { printf '[sync-ai-cli-settings] %s\n' "$*"; }
 debug() { [[ $DEBUG -eq 1 ]] && printf '[sync-ai-cli-settings][debug] %s\n' "$*" >&2 || true; }
 
 sync_pkg() {
   local pkg="$1"
-  local file merger
+  local rel file merger
   case "$pkg" in
-    codex) file="config.toml";   merger="python3（${CODEX_MERGE}）" ;;
-    *)     file="settings.json"; merger="jq（${MERGE_FILTER}）" ;;
+    codex)       rel=".codex/config.toml";                    merger="python3（${CODEX_MERGE}）" ;;
+    antigravity) rel=".gemini/antigravity-cli/settings.json"; merger="jq（${MERGE_FILTER}）" ;;
+    *)           rel=".$pkg/settings.json";                   merger="jq（${MERGE_FILTER}）" ;;
   esac
-  local example="$REPO_ROOT/config/$pkg/.$pkg/$file.example"
-  local target="$HOME/.$pkg/$file"
+  file="$(basename "$rel")"
+  local example="$REPO_ROOT/config/$pkg/$rel.example"
+  local target="$HOME/$rel"
+  local example_label="$example"
 
   debug "pkg=$pkg example=$example target=$target"
 
@@ -83,20 +91,28 @@ sync_pkg() {
     return 0
   fi
 
+  # agy 權限規則的路徑需為絕對路徑：把範本中的 `(~/` 展開成 $HOME 後再複製／合併
+  if [[ "$pkg" == "antigravity" ]]; then
+    jq --arg home "$HOME" 'walk(if type == "string" then gsub("\\(~/"; "(\($home)/") else . end)' \
+      "$example" > "$EXPANDED_EXAMPLE"
+    example="$EXPANDED_EXAMPLE"
+  fi
+
   if [[ ! -e "$target" ]]; then
     if [[ $DRY_RUN -eq 1 ]]; then
-      log "[dry-run] ${pkg}: 將複製 ${example} → ${target}"
+      log "[dry-run] ${pkg}: 將複製 ${example_label} → ${target}"
       return 0
     fi
     mkdir -p "$(dirname "$target")"
     cp "$example" "$target"
+    [[ "$pkg" == "antigravity" ]] && chmod 600 "$target"
     log "$pkg: 已複製範本到 $target"
     return 0
   fi
 
   # 既存檔合併流程
   if [[ $DRY_RUN -eq 1 ]]; then
-    log "[dry-run] ${pkg}: 將合併 ${example} → ${target}（${merger}）"
+    log "[dry-run] ${pkg}: 將合併 ${example_label} → ${target}（${merger}）"
     return 0
   fi
 

@@ -9,9 +9,10 @@ set -euo pipefail
 #
 # Shared skills:
 #   config/shared/skills/<skill>/ is the single source of truth for skills shared
-#   across all AI CLI tools (claude, codex). After stowing, this
-#   script automatically symlinks each shared skill into ~/.<tool>/skills/<skill>.
-#   Tool-specific skills (placed in config/<tool>/.<tool>/skills/<skill>/) take
+#   across all AI CLI tools (claude, codex, antigravity). After stowing, this
+#   script automatically symlinks each shared skill into the tool's skills dir
+#   (~/.<tool>/skills/<skill>; antigravity: ~/.gemini/config/skills/<skill>).
+#   Tool-specific skills (placed in config/<tool>/<same skills dir>/<skill>/) take
 #   precedence and will not be overwritten. 'shared' is NOT a stow package.
 #
 # Usage examples:
@@ -148,11 +149,19 @@ fi
 #
 # 判斷準則：只要套件的目標路徑或其上層目錄可能被 dotfiles 以外的程式寫入，
 # 就必須列入，否則折疊後那些程式的檔案會全部落進 repo。
-NO_FOLDING_PKGS=(claude codex herdr herdr-app herdr-core)
+NO_FOLDING_PKGS=(claude codex antigravity herdr herdr-app herdr-core)
 
-# AI CLI 套件（慣例：config/<pkg>/.<pkg>/skills → ~/.<pkg>/skills）
-# skills promote 與 shared skills 注入只對這些套件執行
-AI_CLI_PKGS=(claude codex)
+# AI CLI 套件：skills promote 與 shared skills 注入只對這些套件執行
+AI_CLI_PKGS=(claude codex antigravity)
+
+# 各 AI CLI 套件的 skills 目錄（相對於套件根目錄與 $HOME）
+# 慣例為 .<pkg>/skills；antigravity（agy）用與 Antigravity App 共用的 ~/.gemini/config/skills
+skills_rel() {
+  case "$1" in
+    antigravity) echo ".gemini/config/skills" ;;
+    *)           echo ".$1/skills" ;;
+  esac
+}
 
 # 檢查 $1 是否存在於後續參數列表中
 in_list() {
@@ -258,8 +267,8 @@ fi
 # 會判定為衝突而中止。只拆指向 repo 內同名 skill 的 link，stow 後會再 promote。
 if [[ ${#ai_cli_args[@]} -gt 0 ]]; then
   for arg in "${ai_cli_args[@]}"; do
-    skills_src="$REPO_ROOT/config/$arg/.$arg/skills"
-    skills_dst="$HOME/.$arg/skills"
+    skills_src="$REPO_ROOT/config/$arg/$(skills_rel "$arg")"
+    skills_dst="$HOME/$(skills_rel "$arg")"
     [[ -d "$skills_src" ]] || continue
     for skill_dir in "$skills_src"/*/; do
       [[ -d "$skill_dir" ]] || continue
@@ -295,12 +304,12 @@ fi
 
 # stow --no-folding 會把 skills 底下每個 skill 建成真實目錄＋檔案 symlink；
 # 這裡將它們升級為資料夾層級 symlink（整個 skill 目錄直接指向 dotfiles）。
-# 慣例：每個 AI CLI 套件的 skills 路徑為 config/<pkg>/.<pkg>/skills → ~/.<pkg>/skills
+# 各套件的 skills 路徑見 skills_rel()：config/<pkg>/<rel> → ~/<rel>
 if [[ ${#ai_cli_args[@]} -gt 0 ]]; then
   for arg in "${ai_cli_args[@]}"; do
     [[ "$arg" == -* ]] && continue
-    skills_src="$REPO_ROOT/config/$arg/.$arg/skills"
-    skills_dst="$HOME/.$arg/skills"
+    skills_src="$REPO_ROOT/config/$arg/$(skills_rel "$arg")"
+    skills_dst="$HOME/$(skills_rel "$arg")"
     [[ -d "$skills_src" ]] || continue
     for skill_dir in "$skills_src"/*/; do
       [[ -d "$skill_dir" ]] || continue
@@ -322,13 +331,13 @@ if [[ ${#ai_cli_args[@]} -gt 0 ]]; then
   done
 fi
 
-# 注入共享 skills：將 config/shared/skills/<skill> symlink 到每個 AI 工具的 ~/.<pkg>/skills/
+# 注入共享 skills：將 config/shared/skills/<skill> symlink 到每個 AI 工具的 skills 目錄
 # 已存在的目標（含工具專屬 skill）優先，不會被覆蓋。
 SHARED_SKILLS_DIR="$REPO_ROOT/config/shared/skills"
 if [[ -d "$SHARED_SKILLS_DIR" && ${#ai_cli_args[@]} -gt 0 ]]; then
   for arg in "${ai_cli_args[@]}"; do
     [[ "$arg" == -* ]] && continue
-    skills_dst="$HOME/.$arg/skills"
+    skills_dst="$HOME/$(skills_rel "$arg")"
     mkdir -p "$skills_dst"
     for shared_skill in "$SHARED_SKILLS_DIR"/*/; do
       [[ -d "$shared_skill" ]] || continue
@@ -352,13 +361,13 @@ if [[ -d "$SHARED_SKILLS_DIR" && ${#ai_cli_args[@]} -gt 0 ]]; then
   done
 fi
 
-# Claude 的 settings.json 與 Codex 的 config.toml 含機器專屬設定（plugins、MCP servers、專案信任）
+# Claude / agy 的 settings.json 與 Codex 的 config.toml 含機器專屬設定（plugins、MCP servers、專案信任）
 # 無法整檔由 stow 管理，因此 stow 完成後自動同步：不存在則複製範本，存在則智慧合併
 if [[ ${#no_folding_args[@]} -gt 0 ]]; then
   ai_sync_pkgs=()
   for arg in "${no_folding_args[@]}"; do
     case "$arg" in
-      claude|codex) ai_sync_pkgs+=("$arg") ;;
+      claude|codex|antigravity) ai_sync_pkgs+=("$arg") ;;
     esac
   done
   if [[ ${#ai_sync_pkgs[@]} -gt 0 ]]; then

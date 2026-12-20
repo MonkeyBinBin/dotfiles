@@ -15,12 +15,13 @@
 | `claude`      | Claude Code 系統提示 + output styles + hooks 範本 + status line | `~/.claude/CLAUDE.md`、`~/.claude/output-styles/`、`~/.claude/statusline.sh` |
 | `claude-mods` | Claude Code mods（hooks plugin：pane、band 等） | `~/.claude/mods/<mod>/` → 目錄 symlink |
 | `codex`       | Codex CLI 系統提示 + 指令 rules + 權限設定範本 | `~/.codex/AGENTS.md`、`~/.codex/rules/dotfiles.rules` |
+| `antigravity` | Antigravity CLI（`agy`）系統提示 + 權限設定範本 | `~/.gemini/AGENTS.md`；skills 注入 `~/.gemini/config/skills/` |
 | `hammerspoon` | Hammerspoon macOS 自動化                       | `~/.hammerspoon/`                                 |
 | `ripgrep`     | ripgrep 搜尋工具設定                           | `~/.ripgreprc`                                    |
 | `git`         | 全域 git ignore（XDG 路徑，免設定 git config） | `~/.config/git/ignore`                            |
 | `nvim`        | Neovim 設定（LazyVim + 香蕉黃 gruvbox、VS Code 風格按鍵） | `~/.config/nvim/` → 目錄 symlink |
 
-> `config/shared/skills/` 為共享 skills 的單一來源，**不是 stow 套件**。`stow-wrap.sh` 部署 AI CLI 套件時會自動將其 symlink 到每個工具的 `~/.<tool>/skills/`。
+> `config/shared/skills/` 為共享 skills 的單一來源，**不是 stow 套件**。`stow-wrap.sh` 部署 AI CLI 套件時會自動將其 symlink 到每個工具的 skills 目錄（`~/.<tool>/skills/`；agy 為 `~/.gemini/config/skills/`）。
 
 ---
 
@@ -100,7 +101,7 @@ cd ~/dotfiles
 mkdir -p ~/.dotfiles-backup
 for f in ~/.zshrc ~/.tmux.conf ~/.ripgreprc \
          ~/.config/ghostty/config ~/.config/cmux/cmux.json \
-         ~/.claude/CLAUDE.md ~/.codex/AGENTS.md \
+         ~/.claude/CLAUDE.md ~/.codex/AGENTS.md ~/.gemini/AGENTS.md \
          ~/.hammerspoon/init.lua; do
   # 用 cp -L 解引用 symlink，確保備份的是實體內容
   [ -e "$f" ] && mkdir -p ~/.dotfiles-backup/"$(dirname "${f#$HOME/}")" \
@@ -110,7 +111,7 @@ done
 
 # 部署所有套件
 chmod +x scripts/stow-wrap.sh
-for pkg in zsh tmux ghostty cmux herdr claude claude-mods codex hammerspoon ripgrep git nvim; do
+for pkg in zsh tmux ghostty cmux herdr claude claude-mods codex antigravity hammerspoon ripgrep git nvim; do
   ./scripts/stow-wrap.sh "$pkg"
 done
 
@@ -146,8 +147,15 @@ Codex 的 `hooks.json` 已由 stow 部署，按以下步驟完成設定：
   - 因 `default_permissions` 不能與舊機制並存，合併時會移除 `sandbox_mode` 與 `[sandbox_workspace_write]`
   - 由 `scripts/lib/merge-codex-config.py` 執行（需 `python3`），合併後會重新解析並確認非管理內容未變動
   - 指令規則 `~/.codex/rules/dotfiles.rules` 由 stow 部署，對應 Claude 的 `ask`/`deny`。Codex 會把「永遠允許」的核准寫進 `default.rules`，該檔不納入 dotfiles
+- **Antigravity CLI（`agy`）權限**：執行 `./scripts/stow-wrap.sh antigravity` 時同樣會呼叫 sync，對象是 `~/.gemini/antigravity-cli/settings.json`：
+  - 與 Claude 共用 `merge-settings.jq`：`permissions.allow`/`ask`/`deny` 取聯集去重；`colorScheme`、`showFeedbackSurvey` 只在初次複製時寫入，之後以本機為準。`trustedWorkspaces`、`gcp`、`model` 等機器或帳號專屬內容原樣保留
+  - 規則格式為 `action(target)`，`command(...)` 預設逐字比對指令前綴（word-by-word），需要萬用字元時改用 `regex:`；範本已依此改寫 Claude 的 glob 規則。「每個以空白分隔的 token 各自做錨定比對」只寫在 App 的文件，CLI 未明載，範本的 regex 依此語意撰寫，改動後要在 agy 實測
+  - `git push` 維持 allow（與 Claude 一致），force push 用三條 deny 涵蓋 `--force*`、`-f`／`-uf` 類短旗標與 `+refspec` 出現在第 1～3 個參數的寫法；更後面的位置不保證擋得到
+  - `read_file(...)` 可用絕對路徑或相對 workspace root 的路徑（啟用 terminal sandbox 時文件建議用絕對路徑）；文件未說明 `~` 是否展開，因此範本寫 `~/`，sync 時展開為當台機器的 `$HOME`。`read_file(.env)` 只涵蓋 workspace root 的 `.env`。新建檔案權限設為 `600`（與 agy 自建時相同）
+  - 無法對應的 Claude 規則：`* --version`／`* --help`（agy 沒有中段 glob）、`curl … | sh`（文件未說明 pipeline 各段是否分別比對 deny）、`> /dev/*`（changelog 提到已放寬重導向檢查，`command(echo)` 可能放行 `echo … > file`）、`Read(.env.*)`／`Read(*.env)`／`Read(**/*.pem)` 類 glob（文件未支援；agy 內建會保護 `.env` 等敏感路徑）。`mcp__pencil` 刻意不放：pencil MCP 未設定在 agy，MCP 屬機器專屬設定
+  - 登入憑證存在 OS keyring（`agy login`），keyring 無法使用時改存 agy 自己的私有檔案，皆不納入 dotfiles；在 agy 裡「永遠允許」的選擇會寫回本機 `settings.json`，不會回流到範本
 
-> Claude Code 的 `settings.json` 與 Codex 的 `config.toml` 含機器專屬設定，無法整檔由 stow 管理，故改採「不存在則複製、已存在則合併」策略。`jq` 為必要相依（`brew install jq`）。可用 `--dry-run` 預覽合併動作。
+> Claude Code／agy 的 `settings.json` 與 Codex 的 `config.toml` 含機器專屬設定，無法整檔由 stow 管理，故改採「不存在則複製、已存在則合併」策略。`jq` 為必要相依（`brew install jq`）。可用 `--dry-run` 預覽合併動作。
 
 ### 10. 建立機器專屬設定（選用）
 
@@ -180,9 +188,9 @@ which fzf eza
 ./scripts/stow-wrap.sh -D zsh          # 移除套件 symlink
 ```
 
-> `claude`、`codex`、`herdr`、`herdr-app` 套件會自動以 `--no-folding` 模式部署（腳本內的 `NO_FOLDING_PKGS`），避免將目標目錄折疊為單一 symlink，確保非 dotfiles 管理的檔案不受影響。多套件混合執行時會自動拆分為獨立呼叫。
+> `claude`、`codex`、`antigravity`、`herdr`、`herdr-app`、`herdr-core` 套件會自動以 `--no-folding` 模式部署（腳本內的 `NO_FOLDING_PKGS`），避免將目標目錄折疊為單一 symlink，確保非 dotfiles 管理的檔案不受影響。多套件混合執行時會自動拆分為獨立呼叫。
 >
-> 部署完成後，`config/shared/skills/` 內的共享 skills 會自動 symlink 至各 AI CLI 工具的 `~/.<tool>/skills/`（腳本內的 `AI_CLI_PKGS`，目前為 `claude`、`codex`）；工具專屬 skill 優先，不會被覆蓋。`bin` 雖同為 no-folding 套件但不參與 skills 注入。`shared` 不是合法的套件名稱，傳入會直接報錯。
+> 部署完成後，`config/shared/skills/` 內的共享 skills 會自動 symlink 至各 AI CLI 工具的 `~/.<tool>/skills/`（腳本內的 `AI_CLI_PKGS`，目前為 `claude`、`codex`、`antigravity`；路徑由 `skills_rel()` 決定）；工具專屬 skill 優先，不會被覆蓋。`bin` 雖同為 no-folding 套件但不參與 skills 注入。`shared` 不是合法的套件名稱，傳入會直接報錯。
 
 ### `--no-folding` 為什麼必要
 
@@ -222,13 +230,15 @@ stow 預設會做 directory folding：若目標目錄在 `$HOME` 尚不存在，
 
 ### 系統提示
 
-兩個工具各自維護獨立的系統提示檔，皆透過 stow 管理。目前內容相同，可依不同 LLM 特性分別微調。
+各工具各自維護獨立的系統提示檔，皆透過 stow 管理：`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.gemini/AGENTS.md`（agy）。內容大致相同，可依不同 LLM 特性分別微調。
+
+agy 會把 `~/.gemini/AGENTS.md`、`~/.gemini/GEMINI.md`、`~/.gemini/config/AGENTS.md`、`~/.gemini/config/GEMINI.md` 全部疊加進 prompt，因此只維護 `~/.gemini/AGENTS.md` 一份，其餘不要再放副本。Gemini CLI 預設讀的是 `GEMINI.md`，不受影響。
 
 ### Skills（共享技能）
 
 `config/shared/skills/` 是所有 AI CLI 工具共用 skills 的唯一來源。部署時 `stow-wrap.sh` 自動將每個 skill 目錄 symlink 到各工具的 `~/.<tool>/skills/<skill>`，無需手動同步。
 
-若特定工具需要專屬 skill，將其放入 `config/<tool>/.<tool>/skills/<skill>/`；該目錄下的 skill 由既有 promote 流程優先處理，不會被共享版本覆蓋。
+若特定工具需要專屬 skill，將其放入 `config/<tool>/.<tool>/skills/<skill>/`（agy 為 `config/antigravity/.gemini/config/skills/<skill>/`）；該目錄下的 skill 由既有 promote 流程優先處理，不會被共享版本覆蓋。
 
 新增 / 修改共享 skill 只需操作 `config/shared/skills/`，重新執行 `./scripts/stow-wrap.sh <AI 工具套件>` 即可生效。
 
