@@ -1,6 +1,25 @@
 {
   "_comment": "Permission rules once shipped in a template and later removed. sync-ai-cli-settings.sh strips them from the live settings before merging, because the merge is a union and would otherwise keep them forever. Entries are matched exactly; a rule that is still in the template is never removed. Keys are sync package names.",
   "claude": {
+    "allow": [
+      "Bash(cat *)",
+      "Bash(env)",
+      "Bash(gh issue *)",
+      "Bash(gh pr *)",
+      "Bash(gh run *)",
+      "Bash(head *)",
+      "Bash(ng build*)",
+      "Bash(ng generate *)",
+      "Bash(ng lint*)",
+      "Bash(ng test*)",
+      "Bash(node *)",
+      "Bash(npm run build)",
+      "Bash(npm run lint)",
+      "Bash(npm run test)",
+      "Bash(npm run test:*)",
+      "Bash(npx *)",
+      "Bash(tail *)"
+    ],
     "ask": [
       "Bash(rm *)"
     ],
