@@ -12,6 +12,7 @@ description: 視覺產出的設計流程：做簡報、網頁、landing page、�
 1. **讀品味與媒介**：讀 [taste.md](taste.md)，它記錄使用者跟品牌無關的偏好與否決過的方向。再依媒介讀規則：
    - 簡報、單頁、海報、社群圖：[media/slides.md](media/slides.md)（非 16:9 依尺寸換算）
    - 網頁（官網、landing page、產品介面）：[media/web.md](media/web.md)
+   - 報告與多頁文件（年度報告、白皮書、提案書，會印出或轉成 PDF）：[media/report.md](media/report.md)
 
 2. **定品牌**：使用者指定、專案裡有，或產出工具預設了 design system／品牌規範時，照 [brand.md](brand.md) 讀它、列出約束清單、填角色表。之後每一步都受約束清單限制。沒有品牌時，品牌也在步驟 5 由方向推導出來。
 
@@ -25,7 +26,7 @@ description: 視覺產出的設計流程：做簡報、網頁、landing page、�
 
 7. **排版加工藝**：照方向卡與媒介規則排版，再逐條過下面的**工藝清單**。
 
-8. **渲染自評**：用 `scripts/render.sh <html> <out.png> [寬x高]` 截圖（網頁要截桌機和手機兩個寬度），Read 截圖，逐條對照工藝清單和方向卡列出問題、修正、再渲染。再和步驟 4 的參考截圖並排比較：完成度有沒有到參考的水準。至少跑一輪，清單全部通過才算完成。交付時說明修掉了哪些問題。
+8. **渲染自評**：用 `scripts/render.sh <html> <out.png> [寬x高]` 截圖（網頁要截桌機和手機兩個寬度；報告要逐頁截圖並實際輸出 PDF），Read 截圖，逐條對照工藝清單和方向卡列出問題、修正、再渲染。再和步驟 4 的參考截圖並排比較：完成度有沒有到參考的水準。至少跑一輪，清單全部通過才算完成。交付時說明修掉了哪些問題。
 
 9. **紀錄與回饋**：作品摘要追加到素材庫的 `works.md`。使用者的評語轉成規則，追加到 taste.md 的「回饋紀錄」；使用者對參考的好惡標到素材庫的 `index.md`。
 
@@ -48,6 +49,6 @@ description: 視覺產出的設計流程：做簡報、網頁、landing page、�
 [references/](references/) 收著使用者認可過的成品，用來對標**完成度**，不是可以套用的風格：
 
 - `q3-bento/`（簡報）、`tanuki-landing/`（網頁）：兩者共用 `warm-bento/` 的方向卡，是在新流程之前做的
-- `sec-casefile/`（簡報）、`zine-fest/`（網頁）、`coffee-swatch/`（社群圖）：用完整流程做的作品，各附 `direction.md` 當方向卡的範例寫法，參考 id 對應本機素材庫
+- `sec-casefile/`（簡報）、`zine-fest/`（網頁）、`coffee-swatch/`（社群圖）、`cycling-report/`（報告，附產生 SVG 圖表的 `build.py`）：用完整流程做的作品，各附 `direction.md` 當方向卡的範例寫法，參考 id 對應本機素材庫
 
 它們也算在同質化檢查裡：新作品的方向要和它們不同，除非使用者要延續那個風格。
