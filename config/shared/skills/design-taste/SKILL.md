@@ -40,4 +40,7 @@ description: 視覺產出的品味與工藝：做簡報、網頁、landing page�
 
 ## 參考範例
 
-[references/q3-bento/](references/q3-bento/) 是使用者認可過的成品：`render.jpg` 是成品截圖，`slide.html` 是原始碼。排版前先看截圖，對標的是它的完成度，不是照抄它的版面。
+使用者認可過的成品，排版前先看對應媒介的截圖。要對標的是它的完成度，不是照抄它的版面：
+
+- 簡報：[references/q3-bento/](references/q3-bento/)，`render.jpg` 是截圖，`slide.html` 是原始碼
+- 網頁：[references/tanuki-landing/](references/tanuki-landing/)，`render-desktop.jpg`、`render-mobile.jpg` 是截圖，`index.html` 是原始碼

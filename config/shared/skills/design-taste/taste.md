@@ -27,6 +27,7 @@
 ## 認可的成品
 
 - **Q3 營收成長**（2026-12-20，[references/q3-bento/](references/q3-bento/)）：300px 的「40%」當主角，百分號用橘色；黏土 3D 柱狀物站在 bento 卡片上；深色圖表卡只把最後一根柱子塗成強調色；三張柔和色卡片加上編號。使用者評價「夠了」
+- **Tanuki Flow landing page**（2026-12-20，[references/tanuki-landing/](references/tanuki-landing/)）：同一套 warm-bento 語言延伸到網頁。兩行巨大主張搭配黏土機械手臂，手臂站在 bento 證據區上；深色大卡是執行紀錄 mock；其後依序是米色步驟區、深色宣言區、橘色 CTA 區。桌機和手機都驗證過。使用者同意收進 skill
 
 ## 校準紀錄
 
@@ -47,3 +48,4 @@
 
 - 2026-12-20：只套規則的扁平 bento → 「很單調，不像設計師做的」
 - 2026-12-20：Q3 營收成長驗證頁 → 「夠了」
+- 2026-12-20：Tanuki Flow landing page → 收進 skill 當網頁範例
