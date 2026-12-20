@@ -29,6 +29,8 @@
 - **Q3 營收成長**（2026-12-20，warm-bento，[references/q3-bento/](references/q3-bento/)）：300px 的「40%」當主角，百分號用強調色；黏土 3D 柱狀物站在 bento 卡片上；深色圖表卡只把最後一根柱子塗成強調色；三張分類色卡片加上編號。使用者評價「夠了」
 - **Tanuki Flow landing page**（2026-12-20，warm-bento，[references/tanuki-landing/](references/tanuki-landing/)）：同一套語言延伸到網頁。兩行巨大主張搭配黏土機械手臂，手臂站在 bento 證據區上；深色大卡是執行紀錄 mock；其後依序是步驟區、深色宣言區、強調色 CTA 區。桌機和手機都驗證過。使用者同意收進 skill
 
+- **資安年度回顧：釣魚攔截**（2026-12-20，[references/sec-casefile/](references/sec-casefile/)）：第一份用新流程做的作品。概念是事故調查卷宗，由 brief 和四個參考推導出來：左右分割，左邊是信號紅的窄體數字和明體結論句，右邊是證物郵件與分類帳，底部是細線資料格。圓角和多色這兩項偏好依概念例外，方向卡寫了理由。使用者同意收進 skill
+
 ## 校準紀錄
 
 2026-12-20 A/B 選擇題：
@@ -51,3 +53,4 @@
 - 2026-12-20：Tanuki Flow landing page → 收進 skill 當網頁範例
 - 2026-12-20：要求能搭配其他 design system，並補足它缺乏的設計能力 → 拆出品牌層（brand.md），warm-bento 改為沒有 design system 時的預設品牌
 - 2026-12-20：不要固定選項，要像設計師一樣依需求蒐集網路參考、累積素材庫、用設計原理推導，避免每份都長一樣 → 新增 principles.md、research.md 與素材庫；warm-bento 從預設品牌降為過去作品的方向卡
+- 2026-12-20：資安卷宗驗證頁（直角細線、灰階加單一信號紅，偏離圓角與多色偏好）→ 收進 skill。偏好依概念例外並寫明理由是可以接受的
