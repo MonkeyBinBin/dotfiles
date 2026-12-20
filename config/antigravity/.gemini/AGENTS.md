@@ -50,6 +50,7 @@
 - API、版本、價格、產品狀態這類會過時的資訊以官方文件為準，記憶沒把握就去查；已經查證過的不用重跑一次確認
 - 查不到就說查不到，用手上資訊給判斷並標明依據，不要為了補齊而反覆搜尋
 - 實作類任務驗證通過後，在非預設分支（feature branch／worktree）直接 commit、push、開 PR，不用先問；預設分支（main／master）不主動 commit，我明確要求時照做。commit message 與 PR 描述不要加任何 AI 署名（含 `Co-Authored-By`、`Generated with`）
+- 需要網路或會寫入 `.git` 的 git／gh 指令（`git fetch`／`pull`／`push`、`git add`／`commit`／`switch`／`worktree`、`gh pr create` 等）直接在 terminal sandbox 外執行，不要先在 sandbox 內試：sandbox 內沒有網路、`.git` 也寫不進去，一定會失敗。權限照常由 allow／ask／deny 規則把關
 - 已合併 PR 的 worktree、本地分支直接清掉，不用問：先用 `gh pr view` 確認已 merged；`git branch -d` 因 squash merge 被拒時列出分支交給我，不要改用 `-D`。刪遠端分支、merge、部署仍要問
 - scratchpad、worktree 內的暫存檔、node_modules symlink 直接刪
 - 依序處理一串票時，做完一張直接接下一張，全部做完或卡住再回報
