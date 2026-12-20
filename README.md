@@ -149,7 +149,7 @@ Codex 的 `hooks.json` 已由 stow 部署，按以下步驟完成設定：
   - 指令規則 `~/.codex/rules/dotfiles.rules` 由 stow 部署，對應 Claude 的 `ask`/`deny`。Codex 會把「永遠允許」的核准寫進 `default.rules`，該檔不納入 dotfiles
 - **Antigravity CLI（`agy`）權限**：執行 `./scripts/stow-wrap.sh antigravity` 時同樣會呼叫 sync，對象是 `~/.gemini/antigravity-cli/settings.json`：
   - 與 Claude 共用 `merge-settings.jq`：`permissions.allow`/`ask`/`deny` 取聯集去重；`colorScheme`、`showFeedbackSurvey` 只在初次複製時寫入，之後以本機為準。`trustedWorkspaces`、`gcp`、`model` 等機器或帳號專屬內容原樣保留
-  - 規則格式為 `action(target)`，`command(...)` 預設逐字比對指令前綴（word-by-word），需要萬用字元時改用 `regex:`；範本已依此改寫 Claude 的 glob 規則。`regex:` 為每個以空白分隔的 token 各自錨定、整體仍做前綴比對（文件只在 App 段落寫明，agy 1.6.1 已實測：`git push -f origin main`、`git push origin +main`、`git push origin main --force` 皆被 deny 擋下）
+  - 規則格式為 `action(target)`，`command(...)` 預設逐字比對指令前綴（word-by-word），需要萬用字元時改用 `regex:`；範本已依此改寫 Claude 的 glob 規則。`regex:` 為每個以空白分隔的 token 各自錨定、整體仍做前綴比對（文件只在 App 段落寫明，agy 1.6.1 已實測：`git push -f origin main`、`git push origin +main`、`git push origin main --force` 皆被 deny 擋下）。regex 會先按空白切成逐 token 的 regex，群組內不能有空白（`(\S+ ){0,2}` 這種寫法會整條失效），不同參數位置要分開寫成多條；`$` 錨點有效。auto mode 下 ask 規則仍會跳確認
   - allow `read_file(~/.gitconfig.d)`：`~/.gitconfig` 以 `includeIf` 載入該目錄的身分設定，sandbox 預設讀不到，git 指令會在載入設定時以 exit 128 失敗
   - `git push` 維持 allow（與 Claude 一致），force push 用三條 deny 涵蓋 `--force*`、`-f`／`-uf` 類短旗標與 `+refspec` 出現在第 1～3 個參數的寫法；更後面的位置不保證擋得到
   - `read_file(...)` 可用絕對路徑或相對 workspace root 的路徑（啟用 terminal sandbox 時文件建議用絕對路徑）；文件未說明 `~` 是否展開，因此範本寫 `~/`，sync 時展開為當台機器的 `$HOME`。`read_file(.env)` 只涵蓋 workspace root 的 `.env`。新建檔案權限設為 `600`（與 agy 自建時相同）

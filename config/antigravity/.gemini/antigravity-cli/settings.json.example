@@ -49,8 +49,11 @@
     ],
     "ask": [
       "command(git rebase)",
-      "command(regex:git push (\\S+ ){0,2}(--delete|-d|:\\S+).*)",
-      "command(regex:git switch (\\S+ )*(-f|--force|--discard-changes).*)"
+      "command(regex:git push (--delete|-d|:\\S+))",
+      "command(regex:git push \\S+ (--delete|-d|:\\S+))",
+      "command(regex:git push \\S+ \\S+ (--delete|-d))",
+      "command(regex:git switch (-f|--force|--discard-changes))",
+      "command(regex:git switch \\S+ (-f|--force|--discard-changes))"
     ],
     "deny": [
       "command(regex:rm -[a-zA-Z]*(rf|fr|Rf|fR)[a-zA-Z]* (/|~|~/|\\$HOME|\\$HOME/)$)",
