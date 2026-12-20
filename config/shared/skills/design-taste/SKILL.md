@@ -48,6 +48,6 @@ description: 視覺產出的設計流程：做簡報、網頁、landing page、�
 [references/](references/) 收著使用者認可過的成品，用來對標**完成度**，不是可以套用的風格：
 
 - `q3-bento/`（簡報）、`tanuki-landing/`（網頁）：兩者共用 `warm-bento/` 的方向卡，是在新流程之前做的
-- `sec-casefile/`（簡報）：第一份用完整流程做的作品，`direction.md` 是方向卡的範例寫法，參考 id 對應本機素材庫
+- `sec-casefile/`（簡報）、`zine-fest/`（網頁）：用完整流程做的作品，各附 `direction.md` 當方向卡的範例寫法，參考 id 對應本機素材庫
 
 它們也算在同質化檢查裡：新作品的方向要和它們不同，除非使用者要延續那個風格。

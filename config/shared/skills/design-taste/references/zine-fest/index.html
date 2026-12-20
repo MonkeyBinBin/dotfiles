@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 台北小誌節（示意）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* direction.md: riso overprint poster — two spot inks, paper grain, registration marks */
+:root{
+  --paper:#ECE9E1; --paper-2:#E2DED3;
+  --pink:#FF48B0; --blue:#0078BF; --blue-text:#005A92; --ink:#22252B; --ink-soft:#4C505A;
+  --line:rgba(0,120,191,.35);
+  --round:"Huninn","Noto Sans TC",sans-serif;
+  --grot:"Bricolage Grotesque",sans-serif;
+  --mono:"DM Mono",ui-monospace,monospace;
+  --sans:"Noto Sans TC",sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --dots:radial-gradient(circle at 50% 50%, rgba(0,0,0,.22) 1.1px, transparent 1.6px) 0 0/6px 6px;
+  --wrap:1280px; --pad:48px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:19px;line-height:1.65;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;background:var(--grain);opacity:.16;mix-blend-mode:multiply;pointer-events:none;z-index:50}
+a{color:inherit}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
+.mono{font-family:var(--mono);font-size:15px;letter-spacing:.06em}
+
+/* overprint: blue plate under, pink plate on top, multiplied */
+.op{position:relative;display:inline-block;color:var(--pink)}
+.op::before{content:attr(data-t);position:absolute;inset:0;color:transparent;background:radial-gradient(circle,var(--blue) 1.7px,transparent 2.1px) 0 0/5px 5px;-webkit-background-clip:text;background-clip:text;transform:translate(.06em,.045em);z-index:-1}
+.op{isolation:isolate}
+.op > span{mix-blend-mode:multiply}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:28px;padding-bottom:28px}
+.top nav{display:flex;gap:32px}
+.top nav a{text-decoration:none;font-weight:500}
+.top nav a:hover{color:var(--blue)}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:14px 26px;font-weight:700;text-decoration:none;font-size:18px;transition:transform .2s,background .2s,box-shadow .2s}
+.btn:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.btn-ink{background:var(--blue);color:#fff;box-shadow:4px 4px 0 var(--pink)}
+.btn-ink:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--pink)}
+.btn-ink:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--pink)}
+.btn-line{border:2px solid var(--ink);color:var(--ink)}
+.btn-line:hover{background:var(--ink);color:var(--paper)}
+.btn-sm{padding:10px 20px;font-size:16px}
+
+/* hero */
+.hero{position:relative;padding-top:24px;padding-bottom:96px}
+.reg{position:absolute;width:34px;height:34px;color:var(--blue)}
+.reg.tl{left:12px;top:0}.reg.tr{right:12px;top:0}.reg.bl{left:12px;bottom:24px}.reg.br{right:12px;bottom:24px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 500px 150px;grid-template-rows:auto auto;column-gap:0}
+.h-head{grid-column:1/3;grid-row:1;position:relative;z-index:2}
+.h-body{grid-column:1;grid-row:2;align-self:start}
+.eyebrow{font-family:var(--mono);font-size:15px;letter-spacing:.06em;color:var(--blue-text);display:flex;gap:16px;align-items:center}
+.eyebrow::before{content:"";width:40px;height:2px;background:var(--blue)}
+.title{font-family:var(--round);font-size:clamp(96px,22vw,340px);line-height:.95;letter-spacing:-.02em;margin:12px 0 0 -.04em;white-space:nowrap;position:relative;z-index:2}
+.title .op::before{animation:register 900ms cubic-bezier(.2,.7,.2,1) both}
+@keyframes register{from{transform:translate(.18em,.12em);opacity:.4}to{transform:translate(.06em,.045em);opacity:1}}
+.lede{font-size:24px;line-height:1.55;margin-top:28px;max-width:30em}
+.lede b{font-weight:700}
+.ctas{display:flex;gap:16px;margin-top:32px;flex-wrap:wrap}
+.art{grid-column:2;grid-row:2;position:relative;z-index:3;margin-top:-150px}
+.art img{width:100%;height:auto;display:block;transform:rotate(-4deg)}
+.date{writing-mode:vertical-rl;font-family:var(--grot);font-variation-settings:"wdth" 75;font-weight:800;font-size:clamp(96px,11vw,160px);line-height:.9;color:var(--blue);letter-spacing:-.02em;grid-column:3;grid-row:1/3;justify-self:end;align-self:start;text-align:right;mix-blend-mode:multiply}
+.date small{font-family:var(--mono);font-size:15px;font-weight:400;letter-spacing:.06em;color:var(--ink);font-variation-settings:normal;display:block;margin-left:8px}
+
+/* ticket strip */
+.ticket{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--blue);border-radius:24px;background:var(--paper-2);position:relative}
+.ticket > div{padding:26px 32px;position:relative}
+.ticket > div + div{border-left:2px dashed var(--line)}
+.ticket .n{font-family:var(--grot);font-variation-settings:"wdth" 75;font-weight:800;font-size:clamp(44px,4.5vw,64px);line-height:1;color:var(--ink)}
+.ticket .n i{font-style:normal;font-family:var(--round);font-size:24px;margin-left:6px}
+.ticket .k{font-family:var(--mono);font-size:15px;letter-spacing:.06em;color:var(--ink-soft);margin-top:10px}
+
+/* sections */
+section.block{padding:120px 0 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:32px;padding-bottom:20px;border-bottom:2px solid var(--blue);margin-bottom:40px}
+.sec-head h2{font-family:var(--round);font-weight:400;font-size:clamp(40px,5vw,64px);line-height:1.1}
+.sec-head h2 .op{color:var(--ink)}
+.sec-head h2 .op::before{color:var(--pink);transform:translate(.05em,.04em)}
+.sec-head p{max-width:22em;color:var(--ink-soft)}
+
+/* timetable */
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-left:1px solid var(--line)}
+.day{border-right:1px solid var(--line)}
+.day h3{display:flex;justify-content:space-between;align-items:baseline;padding:0 24px 16px;font-family:var(--grot);font-weight:800;font-variation-settings:"wdth" 75;font-size:44px;line-height:1;color:var(--blue)}
+.day h3 span{font-family:var(--round);font-weight:400;font-size:24px;color:var(--ink)}
+.slot{display:grid;grid-template-columns:72px 1fr;gap:16px;padding:18px 24px;border-top:1px solid var(--line);position:relative}
+.slot time{font-family:var(--mono);font-size:15px;letter-spacing:.04em;color:var(--blue-text);padding-top:3px}
+.slot b{display:block;font-weight:700;line-height:1.45}
+.slot em{font-style:normal;font-size:16px;color:var(--ink-soft)}
+.slot.hot{background:color-mix(in srgb,var(--pink) 22%,transparent)}
+.slot.hot::after{content:"必看";position:absolute;right:16px;top:16px;font-family:var(--mono);font-size:13px;letter-spacing:.06em;background:var(--pink);color:var(--ink);padding:2px 10px;border-radius:999px}
+
+/* exhibitors */
+.stalls{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;list-style:none}
+.stall{border-radius:20px;overflow:hidden;background:var(--paper-2);transition:transform .2s}
+.stall:hover{transform:translateY(-4px) rotate(-.6deg)}
+.stall .plate{height:168px;position:relative;display:flex;align-items:flex-end;padding:16px 18px;overflow:hidden}
+.stall .plate::after{content:"";position:absolute;inset:0;background:var(--dots);mix-blend-mode:multiply;opacity:.5}
+.stall .no{font-family:var(--grot);font-variation-settings:"wdth" 75;font-weight:800;font-size:64px;line-height:.9;color:var(--paper);position:relative;z-index:1;mix-blend-mode:normal}
+.stall .info{padding:16px 18px 20px}
+.stall .info b{display:block;font-size:19px;font-weight:700}
+.stall .info span{font-family:var(--mono);font-size:14px;letter-spacing:.04em;color:var(--ink-soft)}
+.p-pink{background:var(--pink)}
+.p-pink .no,.p-over .no{color:var(--ink)}
+.p-stripe .no{color:var(--ink);background:var(--paper);padding:6px 12px 2px;border-radius:12px}
+.p-blue{background:var(--blue)}
+.p-over{background:var(--pink)}
+.p-over::before{content:"";position:absolute;inset:-35% -12% 45% 48%;background:var(--blue);mix-blend-mode:multiply;border-radius:50%}
+.p-stripe{background:repeating-linear-gradient(-45deg,var(--blue) 0 14px,var(--pink) 14px 28px)}
+.p-half{background:var(--blue)}
+.p-half::before{content:"";position:absolute;width:150px;height:150px;right:-20px;top:-30px;background:var(--pink);border-radius:50%;mix-blend-mode:multiply}
+.more{margin-top:28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+
+/* apply */
+.apply{margin-top:140px;background:var(--blue);color:#fff;position:relative;overflow:hidden;padding:120px 0}
+.apply::before{content:"";position:absolute;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,var(--pink) 2.4px,transparent 2.9px) 0 0/7px 7px;right:-140px;top:-220px;opacity:.85}
+.apply::after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.35;mix-blend-mode:multiply}
+.apply .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:end}
+.apply h2{font-family:var(--round);font-weight:400;font-size:clamp(48px,6.2vw,96px);line-height:1.08}
+.apply h2 span{white-space:nowrap}
+.apply p{font-size:20px;max-width:24em}
+.apply .mono{color:#fff;opacity:.85}
+.btn-paper{background:var(--paper);color:var(--ink);box-shadow:4px 4px 0 var(--pink)}
+.btn-paper:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--pink)}
+.steps{list-style:none;margin:28px 0 32px;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:48px 1fr;align-items:baseline;border-top:1px solid rgba(255,255,255,.35);padding-top:12px}
+
+/* footer */
+footer{padding:72px 0 56px;position:relative}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;font-size:16px}
+.foot h4{font-family:var(--mono);font-size:14px;letter-spacing:.06em;font-weight:500;color:var(--blue-text);margin-bottom:10px}
+.foot .brand{font-family:var(--round);font-size:40px;line-height:1.1}
+.foot ul{list-style:none}
+.legal{display:flex;justify-content:space-between;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--ink-soft)}
+
+/* scroll reveal */
+@supports (animation-timeline:view()){
+  .reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+  @keyframes rise{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){
+  .title .op::before{animation:none}
+  .reveal{animation:none!important}
+  .btn,.stall{transition:none}
+}
+
+/* tablet & phone */
+@media (max-width:1100px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .h-head,.h-body,.art,.date{grid-column:1;grid-row:auto}
+  .h-head{order:1}.date{order:2}.h-body{order:3}.art{order:4}
+  .art{margin:24px auto 0;width:min(480px,86vw)}
+  .date{writing-mode:horizontal-tb;justify-self:start;font-size:clamp(56px,14vw,120px);margin:12px 0 4px;text-align:left}
+  .date small{display:inline;margin:0 0 0 12px}
+  .stalls{grid-template-columns:repeat(2,1fr)}
+  .apply .wrap{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  :root{--pad:20px}
+  body{font-size:17px}
+  .top nav{display:none}
+  .top .mono .full{display:none}
+  .title{font-size:27vw}
+  .reg{width:24px;height:24px}
+  .hero{padding-bottom:64px}
+  .lede{font-size:20px}
+  .ticket{grid-template-columns:1fr 1fr}
+  .ticket > div{padding:20px}
+  .ticket > div:nth-child(3){border-left:0}
+  .ticket > div:nth-child(n+3){border-top:2px dashed var(--line)}
+  section.block{padding-top:88px}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:8px}
+  .days{grid-template-columns:1fr;border-left:0}
+  .day{border-right:0;margin-bottom:32px}
+  .day h3{padding-left:0}
+  .slot{padding:16px 0}
+  .slot.hot{padding-left:12px;padding-right:12px;border-radius:12px}
+  .stalls{gap:12px}
+  .stall .plate{height:120px}
+  .stall .no{font-size:48px}
+  .apply{margin-top:96px;padding:88px 0}
+  .apply::before{width:360px;height:360px;right:-160px;top:-140px}
+  .foot{grid-template-columns:1fr 1fr}
+  .foot > div:first-child{grid-column:1/-1}
+  .legal{flex-direction:column;gap:6px}
+}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <span class="mono">ZINE FEST<span class="full"> TAIPEI 2027</span> · No.04</span>
+  <nav aria-label="主要"><a href="#talks">講座時刻表</a><a href="#stalls">參展攤位</a><a href="#visit">交通</a></nav>
+  <a class="btn btn-ink btn-sm" href="#apply">申請擺攤</a>
+</header>
+
+<main>
+<section class="wrap hero" aria-labelledby="t">
+  <svg class="reg tl" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M17 0v34M0 17h34" stroke="currentColor" stroke-width="1.5"/></svg>
+  <svg class="reg tr" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M17 0v34M0 17h34" stroke="currentColor" stroke-width="1.5"/></svg>
+  <svg class="reg bl" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M17 0v34M0 17h34" stroke="currentColor" stroke-width="1.5"/></svg>
+  <svg class="reg br" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M17 0v34M0 17h34" stroke="currentColor" stroke-width="1.5"/></svg>
+
+  <div class="hero-grid">
+    <div class="h-head">
+      <p class="eyebrow">第四屆 · 獨立出版市集</p>
+      <h1 class="title" id="t"><span class="op" data-t="小誌節"><span>小誌節</span></span></h1>
+    </div>
+    <div class="h-body">
+      <p class="lede"><b>三天、一百二十個攤位，</b><br>把自己印的書帶來，和大家交換。</p>
+      <div class="ctas">
+        <a class="btn btn-ink" href="#apply">申請擺攤</a>
+        <a class="btn btn-line" href="#talks">看講座時刻表</a>
+      </div>
+    </div>
+    <p class="date" aria-label="2027 年 5 月 15 至 17 日">05.15—17<small>台北 · 北門倉庫</small></p>
+    <div class="art"><img src="assets/zines.png" width="1000" height="667" alt=""></div>
+  </div>
+</section>
+
+<div class="wrap reveal">
+  <div class="ticket" role="list">
+    <div role="listitem"><div class="n">120<i>攤</i></div><div class="k">獨立出版與手作攤位</div></div>
+    <div role="listitem"><div class="n">18<i>場</i></div><div class="k">講座與工作坊</div></div>
+    <div role="listitem"><div class="n">3<i>天</i></div><div class="k">週五到週日 11:00–19:00</div></div>
+    <div role="listitem"><div class="n">0<i>元</i></div><div class="k">免費入場，不用預約</div></div>
+  </div>
+</div>
+
+<section class="block wrap reveal" id="talks" aria-labelledby="talks-h">
+  <div class="sec-head">
+    <h2 id="talks-h"><span class="op" data-t="講座時刻表"><span>講座時刻表</span></span></h2>
+    <p>每場 50 分鐘，在倉庫二樓的印刷機旁邊，<br>先到先坐。</p>
+  </div>
+  <div class="days">
+    <div class="day">
+      <h3>05.15<span>週五</span></h3>
+      <div class="slot"><time>13:00</time><div><b>第一本小誌怎麼開始</b><em>午後影印社</em></div></div>
+      <div class="slot hot"><time>15:00</time><div><b>Risograph 雙色套印實作</b><em>海邊的印刷機</em></div></div>
+      <div class="slot"><time>17:00</time><div><b>自費出版的定價與通路</b><em>無用之書</em></div></div>
+    </div>
+    <div class="day">
+      <h3>05.16<span>週六</span></h3>
+      <div class="slot"><time>13:00</time><div><b>把日記變成連載漫畫</b><em>小島漫畫</em></div></div>
+      <div class="slot"><time>15:00</time><div><b>騎馬釘、膠裝與手縫線</b><em>紙膠帶研究所</em></div></div>
+      <div class="slot"><time>17:00</time><div><b>城市散步誌的採訪方法</b><em>夜行巴士誌</em></div></div>
+    </div>
+    <div class="day">
+      <h3>05.17<span>週日</span></h3>
+      <div class="slot"><time>13:00</time><div><b>小誌交換大會</b><em>全體攤主</em></div></div>
+      <div class="slot"><time>15:00</time><div><b>從 20 本印到 2,000 本</b><em>貓背出版</em></div></div>
+      <div class="slot"><time>17:00</time><div><b>閉幕：明年見的十種方法</b><em>小誌節編輯部</em></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block wrap reveal" id="stalls" aria-labelledby="stalls-h">
+  <div class="sec-head">
+    <h2 id="stalls-h"><span class="op" data-t="參展攤位"><span>參展攤位</span></span></h2>
+    <p>從詩集、漫畫到食譜，<br>每一攤都是一個人或一小群人自己印出來的。</p>
+  </div>
+  <ul class="stalls">
+    <li class="stall"><div class="plate p-pink"><span class="no">001</span></div><div class="info"><b>午後影印社</b><span>影印小誌 · 台北</span></div></li>
+    <li class="stall"><div class="plate p-over"><span class="no">014</span></div><div class="info"><b>貓背出版</b><span>繪本 · 台中</span></div></li>
+    <li class="stall"><div class="plate p-blue"><span class="no">027</span></div><div class="info"><b>夜行巴士誌</b><span>城市散步 · 台北</span></div></li>
+    <li class="stall"><div class="plate p-stripe"><span class="no">033</span></div><div class="info"><b>紙膠帶研究所</b><span>手作裝幀 · 新竹</span></div></li>
+    <li class="stall"><div class="plate p-half"><span class="no">046</span></div><div class="info"><b>三分之一工作室</b><span>攝影集 · 高雄</span></div></li>
+    <li class="stall"><div class="plate p-blue"><span class="no">058</span></div><div class="info"><b>無用之書</b><span>詩與短文 · 台南</span></div></li>
+    <li class="stall"><div class="plate p-over"><span class="no">072</span></div><div class="info"><b>海邊的印刷機</b><span>Riso 印刷 · 花蓮</span></div></li>
+    <li class="stall"><div class="plate p-pink"><span class="no">089</span></div><div class="info"><b>小島漫畫</b><span>漫畫 · 澎湖</span></div></li>
+  </ul>
+  <div class="more"><span class="mono">顯示 8 / 120 攤 · 完整名單 4 月公布</span><a class="btn btn-line btn-sm" href="#apply">我也想擺攤</a></div>
+</section>
+</main>
+
+<section class="apply" id="apply" aria-labelledby="apply-h">
+  <div class="wrap">
+    <h2 id="apply-h"><span>把你的小誌，</span><br><span>帶來給大家看。</span></h2>
+    <div>
+      <p>不論印了 10 本還是 1,000 本都歡迎。攤位費 600 元，含一張桌子和兩張椅子。</p>
+      <ol class="steps">
+        <li><span class="mono">01</span>填表並附上三張作品照片</li>
+        <li><span class="mono">02</span>4 月 15 日前收到審核結果</li>
+        <li><span class="mono">03</span>5 月 15 日早上 9 點進場布置</li>
+      </ol>
+      <a class="btn btn-paper" href="#apply">填寫擺攤申請</a>
+      <p class="mono" style="margin-top:18px">截止日 2027.03.31</p>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap" id="visit">
+  <div class="foot">
+    <div><div class="brand"><span class="op" data-t="小誌節"><span>小誌節</span></span></div><p style="margin-top:12px;color:var(--ink-soft)">每年五月，在台北一起把書印出來。</p></div>
+    <div><h4>地點</h4><ul><li>北門倉庫 1–2 樓</li><li>捷運北門站 3 號出口步行 4 分鐘</li></ul></div>
+    <div><h4>時間</h4><ul><li>05.15–05.17</li><li>11:00–19:00</li></ul></div>
+    <div><h4>聯絡</h4><ul><li><a href="#">hello@zinefest.example</a></li><li><a href="#">Instagram</a></li></ul></div>
+  </div>
+  <div class="legal"><span>© 2027 小誌節編輯部 · 本頁為 design-taste 驗證用示意</span><span>PRINTED IN PINK + BLUE</span></div>
+</footer>
+</body>
+</html>
