@@ -40,7 +40,8 @@
       "command(gh issue view)",
       "command(gh issue list)",
       "command(gh run view)",
-      "command(gh run list)"
+      "command(gh run list)",
+      "read_file(~/.gitconfig.d)"
     ],
     "ask": [
       "command(git rebase)",
