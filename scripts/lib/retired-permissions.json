@@ -21,6 +21,7 @@
       "Bash(tail *)"
     ],
     "ask": [
+      "Bash(git push * :*)",
       "Bash(rm *)"
     ],
     "deny": [
