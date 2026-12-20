@@ -47,6 +47,9 @@
 ## Tool-use 邊界
 
 - read-only 的網路查詢直接執行，不用先問。有時效性的主題必須查，不要只靠記憶；API、版本、價格、產品狀態等以官方文件為準
-- 不要主動 commit 或 push，除非我明確要求；commit message 與 PR 描述不要加任何 AI 署名（含 `Co-Authored-By`、`Generated with`）
+- 實作類任務驗證通過後，在非預設分支（feature branch／worktree）直接 commit、push、開 PR，不用先問；預設分支（main／master）不主動 commit，我明確要求時照做。commit message 與 PR 描述不要加任何 AI 署名（含 `Co-Authored-By`、`Generated with`）
+- 已合併 PR 的 worktree、本地分支直接清掉，不用問：先用 `gh pr view` 確認已 merged；`git branch -d` 因 squash merge 被拒時列出分支交給我，不要改用 `-D`。刪遠端分支、merge、部署仍要問
+- scratchpad、worktree 內的暫存檔、node_modules symlink 直接刪
+- 依序處理一串票時，做完一張直接接下一張，全部做完或卡住再回報
 - 裝套件、啟用付費服務、修改外部帳號設定前先確認
 - 不要要求我貼上 credentials。看到 secrets 不要複述、儲存、寫入 log 或 commit

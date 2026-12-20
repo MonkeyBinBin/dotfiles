@@ -11,10 +11,36 @@
 prefix_rule(pattern = ["git", "add"], decision = "allow", match = ["git add -- a.txt", "git add -A"])
 prefix_rule(pattern = ["git", "commit"], decision = "allow", match = ["git commit -m msg"])
 prefix_rule(pattern = ["git", "push"], decision = "allow", match = ["git push origin main"])
+# worktree/switch write .git (worktrees also land outside the workspace);
+# fetch and gh pr create need network.
+prefix_rule(pattern = ["git", "worktree"], decision = "allow", match = ["git worktree add ../wt -b feat", "git worktree remove ../wt"])
+prefix_rule(pattern = ["git", "fetch"], decision = "allow", match = ["git fetch origin --prune"])
+prefix_rule(pattern = ["git", "switch"], decision = "allow", match = ["git switch -c feat"])
+prefix_rule(pattern = ["gh", "pr", "create"], decision = "allow", match = ["gh pr create --fill"])
 
 # --- prompt (Claude "ask") ---
+# rm is not listed: inside the sandbox it can only touch the workspace, and
+# anything outside still escalates through approvals_reviewer.
 prefix_rule(pattern = ["git", "rebase"], decision = "prompt")
-prefix_rule(pattern = ["rm"], decision = "prompt", match = ["rm -r build"])
+# Deleting a remote branch would otherwise ride on the git push allow above
+# (the strictest matching decision wins). The `origin :branch` form can't be
+# expressed as a token prefix.
+prefix_rule(
+    pattern = ["git", "push", ["--delete", "-d"]],
+    decision = "prompt",
+    match = ["git push --delete origin feat"],
+)
+prefix_rule(
+    pattern = ["git", "push", "origin", ["--delete", "-d"]],
+    decision = "prompt",
+    match = ["git push origin --delete feat", "git push origin -d feat"],
+)
+# git switch -f / --discard-changes throws away local changes like checkout -- .
+prefix_rule(
+    pattern = ["git", "switch", ["-f", "--force", "--discard-changes"]],
+    decision = "prompt",
+    match = ["git switch -f main", "git switch --discard-changes main"],
+)
 
 # --- forbidden (Claude "deny") ---
 prefix_rule(
@@ -22,6 +48,26 @@ prefix_rule(
     decision = "forbidden",
     justification = "Force push is blocked; ask the user to run it.",
     match = ["git push -f origin main", "git push --force"],
+)
+# prefix_rule can't match a flag at an arbitrary position, so cover the common
+# trailing forms; anything else is left to AGENTS.md and the reviewer.
+prefix_rule(
+    pattern = ["git", "push", "origin", ["--force", "-f", "--force-with-lease"]],
+    decision = "forbidden",
+    justification = "Force push is blocked; ask the user to run it.",
+    match = ["git push origin --force main", "git push origin --force-with-lease"],
+)
+prefix_rule(
+    pattern = ["git", "push", ["origin", "-u"], ["main", "master", "HEAD", "origin"], ["--force", "-f", "--force-with-lease"]],
+    decision = "forbidden",
+    justification = "Force push is blocked; ask the user to run it.",
+    match = ["git push origin main --force", "git push origin HEAD -f"],
+)
+prefix_rule(
+    pattern = ["git", "push", ["origin", "-u"], ["+main", "+master", "+HEAD"]],
+    decision = "forbidden",
+    justification = "Force push is blocked; ask the user to run it.",
+    match = ["git push origin +main"],
 )
 prefix_rule(pattern = ["git", "reset", "--hard"], decision = "forbidden", justification = "Destructive; ask the user.")
 prefix_rule(pattern = ["git", "clean", ["-f", "-fd", "-fdx", "-xdf"]], decision = "forbidden", justification = "Destructive; ask the user.")

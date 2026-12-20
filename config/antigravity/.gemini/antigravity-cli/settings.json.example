@@ -41,14 +41,20 @@
       "command(gh issue list)",
       "command(gh run view)",
       "command(gh run list)",
-      "read_file(~/.gitconfig.d)"
+      "read_file(~/.gitconfig.d)",
+      "command(git worktree)",
+      "command(git fetch)",
+      "command(git switch)",
+      "command(gh pr create)"
     ],
     "ask": [
       "command(git rebase)",
-      "command(rm)"
+      "command(regex:git push (\\S+ ){0,2}(--delete|-d|:\\S+).*)",
+      "command(regex:git switch (\\S+ )*(-f|--force|--discard-changes).*)"
     ],
     "deny": [
-      "command(regex:rm -[a-zA-Z]*(rf|fr|Rf|fR)[a-zA-Z]*)",
+      "command(regex:rm -[a-zA-Z]*(rf|fr|Rf|fR)[a-zA-Z]* (/|~|~/|\\$HOME|\\$HOME/)$)",
+      "command(regex:rm -[a-zA-Z]*(rf|fr|Rf|fR)[a-zA-Z]* /(System|usr|bin|etc|Library|Applications)(/.*)?$)",
       "command(sudo)",
       "command(chmod -R 777)",
       "command(regex:git push (--force.*|-[a-zA-Z]*f[a-zA-Z]*|\\+\\S+))",
