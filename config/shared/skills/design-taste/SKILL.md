@@ -49,6 +49,6 @@ description: 視覺產出的設計流程：做簡報、網頁、landing page、�
 [references/](references/) 收著使用者認可過的成品，用來對標**完成度**，不是可以套用的風格：
 
 - `q3-bento/`（簡報）、`tanuki-landing/`（網頁）：兩者共用 `warm-bento/` 的方向卡，是在新流程之前做的
-- `sec-casefile/`（簡報）、`zine-fest/`（網頁）、`coffee-swatch/`（社群圖）、`cycling-report/`（報告）、`build-pitstop/`（多頁簡報）、`solar-almanac/`（dashboard）：用完整流程做的作品，各附 `direction.md` 當方向卡的範例寫法，參考 id 對應本機素材庫。後三份另附 `build.py`：前兩份示範用程式算好座標、輸出靜態 SVG 圖表；`solar-almanac/` 示範用模擬資料注入 `template.html`，圖表在頁面裡互動繪製
+- `sec-casefile/`（簡報）、`zine-fest/`（網頁）、`coffee-swatch/`（社群圖）、`cycling-report/`（報告）、`build-pitstop/`（多頁簡報）、`solar-almanac/`（dashboard）、`tide-plate/`（海報）：用完整流程做的作品，各附 `direction.md` 當方向卡的範例寫法，參考 id 對應本機素材庫。後四份另附 `build.py`：前兩份示範用程式算好座標、輸出靜態 SVG 圖表；`solar-almanac/` 示範用模擬資料注入 `template.html`，圖表在頁面裡互動繪製；`tide-plate/` 示範把生成插圖和資料圖表疊成同一張圖版（鳥站在潮汐曲線上），編號引線的座標也由程式依插圖比例算出
 
 它們也算在同質化檢查裡：新作品的方向要和它們不同，除非使用者要延續那個風格。
