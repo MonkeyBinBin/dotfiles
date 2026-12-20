@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>十四分鐘的建置，怎麼變成九十秒（示意）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@400;500;700;900&family=Titillium+Web:wght@600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D0E11;--panel:#17191E;--line:#2A2D34;--t1:#F2F3F5;--t2:#A3A8B3;--t3:#7D8390;--p:#B26BFF;--g:#35D07F;--y:#F2C94C;
+  --zh:"Chiron Hei HK",sans-serif;--num:"Titillium Web",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:var(--zh);color:var(--t1)}
+.slide{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--bg);padding:176px 128px 128px;margin-bottom:24px}
+.mono{font-family:var(--mono);letter-spacing:.04em}
+.num{font-family:var(--num);font-weight:700}
+.corner{position:absolute;left:128px;right:128px;top:64px;display:flex;justify-content:space-between;font-size:24px;color:var(--t3);border-bottom:1px solid var(--line);padding-bottom:18px}
+.corner .lap{color:var(--t2)}
+h1{font-weight:900;font-size:88px;line-height:1.18;letter-spacing:.01em}
+h2{font-weight:900;font-size:72px;line-height:1.2;letter-spacing:.01em}
+.lede{font-size:28px;color:var(--t2);margin-top:20px}
+.tag{display:inline-block;font-family:var(--zh);font-weight:700;font-size:24px;line-height:1;padding:8px 14px 7px;border-radius:999px;margin-left:16px;vertical-align:middle;color:var(--bg)}
+.tag.y{background:var(--y)} .tag.g{background:var(--g)} .tag.p{background:var(--p)}
+
+/* split flap */
+.flap{display:inline-flex;align-items:center;gap:10px;font-family:var(--num);font-weight:700;line-height:1}
+.tile{position:relative;display:inline-flex;justify-content:center;width:.66em;padding:.08em 0 .04em;border-radius:.06em;
+  background:linear-gradient(#22252C 0 50%,#1B1E24 50% 100%)}
+.tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:var(--bg)}
+.sep{padding:0 .02em;margin-top:-.08em}
+
+/* s1 */
+.race{display:flex;align-items:flex-end;gap:56px;margin-top:8px}
+.rt{display:flex;flex-direction:column;gap:18px}
+.rl{font-size:24px;color:var(--t3)} .rl.g{color:var(--g)}
+.flap.dim{font-size:150px;color:var(--t3)}
+.flap.hero{font-size:250px;color:var(--g)}
+.arrow{font-family:var(--num);font-size:96px;color:var(--t3);padding-bottom:60px}
+.s1 h1{margin-top:96px}
+.by{font-size:28px;color:var(--t2);margin-top:28px}
+
+/* s2 tower */
+.tower{margin-top:64px;border-top:1px solid var(--line)}
+.trow{display:grid;grid-template-columns:420px 1fr 200px 120px;align-items:center;height:104px;border-bottom:1px solid var(--line);font-size:36px}
+.tbar{height:28px;position:relative}
+.tbar i{position:absolute;left:0;top:0;bottom:0;background:#3A3E47;border-radius:0 6px 6px 0}
+.trow.slow .tbar i{background:var(--y)}
+.ttime{text-align:right;font-size:56px}
+.trow.slow .ttime{color:var(--y)}
+.tpct{text-align:right;font-size:28px;color:var(--t2);font-weight:600}
+.trow.total{border-bottom:none;font-weight:900}
+.trow.total .ttime{font-size:64px}
+
+/* s3 pits */
+.pits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:64px}
+.pitcard{background:var(--panel);border-radius:20px;padding:36px 32px 32px;display:flex;flex-direction:column;min-height:600px;border-top:4px solid var(--g)}
+.pc-top{display:flex;justify-content:space-between;font-size:24px}
+.pc-no{color:var(--g)} .pc-sec{color:var(--t3)}
+.pitcard h3{font-weight:900;font-size:36px;line-height:1.3;margin-top:36px}
+.pitcard p{font-size:24px;line-height:1.55;color:var(--t2);margin-top:16px}
+.pc-save{display:flex;align-items:center;margin-top:auto;padding-top:24px}
+.pc-save .num{font-size:72px;color:var(--g);line-height:1}
+.pitcard code{display:block;font-size:24px;color:var(--t3);margin-top:20px;white-space:nowrap}
+
+/* s4 trend */
+.trend{margin-top:48px}
+.ax{font-family:var(--mono);font-size:24px;fill:var(--t3)}
+.pit{font-family:var(--mono);font-size:24px;fill:var(--t2)}
+.lab{font-family:var(--num);font-weight:700;font-size:40px;fill:var(--t2)}
+.lab.g{fill:var(--g)}
+
+/* s5 compare */
+.compare{margin-top:64px}
+.crow{display:grid;grid-template-columns:1fr 260px 260px 260px;align-items:center;height:108px;border-bottom:1px solid var(--line);font-size:36px}
+.crow.head{height:60px;font-size:24px;color:var(--t3)}
+.crow.head span:not(:first-child),.crow .num{text-align:right}
+.crow .num{font-size:56px}
+.crow .old{color:var(--t3)}
+.crow .diff{color:var(--g)}
+.crow.best .new,.crow.best .diff{color:var(--p)}
+.crow.total{border-bottom:none;font-weight:900}
+.crow.total .new{color:var(--g)}
+
+/* s6 */
+.next{list-style:none;margin-top:64px;display:flex;flex-direction:column;gap:40px;max-width:1100px}
+.next li{display:flex;gap:40px;align-items:baseline}
+.next .num{font-size:56px;color:var(--g);width:80px}
+.next b{display:block;font-weight:900;font-size:44px}
+.next span:not(.num){display:block;font-size:28px;color:var(--t2);margin-top:10px}
+.qa{position:absolute;right:128px;bottom:128px;display:flex;flex-direction:column;align-items:flex-end;gap:20px}
+.qa .tile{width:.78em}
+.flap.qaf{font-size:160px;color:var(--t1)}
+.pl{font-size:24px;color:var(--g)}
+</style></head>
+<body><section class="slide s1">
+  <div class="corner"><span class="mono lap">LAP 01 / 06</span><span class="mono sect">FRONTEND PLATFORM · 2026 Q4</span></div>
+  <div class="race">
+    <div class="rt"><span class="mono rl">BEFORE</span><span class="flap dim"><span class="tile">1</span><span class="tile">4</span><span class="sep">:</span><span class="tile">1</span><span class="tile">2</span></span></div>
+    <div class="arrow">→</div>
+    <div class="rt"><span class="mono rl g">AFTER</span><span class="flap hero"><span class="tile">0</span><span class="tile">1</span><span class="sep">:</span><span class="tile">2</span><span class="tile">8</span></span></div>
+  </div>
+  <h1>十四分鐘的建置，<br>怎麼變成九十秒</h1>
+  <p class="by">前端平台組 · 每月技術分享 · 2026.12</p>
+</section><section class="slide">
+  <div class="corner"><span class="mono lap">LAP 02 / 06</span><span class="mono sect">SECTOR TIMES · BEFORE</span></div>
+  <h2>一圈 14 分 12 秒，<br>時間花在哪</h2>
+  <p class="lede">CI 建置的中位數，拆成四段</p>
+  <div class="tower"><div class="trow">
+          <span class="tname">安裝相依</span>
+          <span class="tbar"><i style="width:67.1%"></i></span>
+          <span class="ttime num">3:40</span>
+          <span class="tpct num">26%</span></div><div class="trow slow">
+          <span class="tname">型別檢查<span class="tag y">最慢</span></span>
+          <span class="tbar"><i style="width:76.3%"></i></span>
+          <span class="ttime num">4:10</span>
+          <span class="tpct num">29%</span></div><div class="trow">
+          <span class="tname">單元測試</span>
+          <span class="tbar"><i style="width:64.1%"></i></span>
+          <span class="ttime num">3:30</span>
+          <span class="tpct num">25%</span></div><div class="trow">
+          <span class="tname">打包</span>
+          <span class="tbar"><i style="width:52.5%"></i></span>
+          <span class="ttime num">2:52</span>
+          <span class="tpct num">20%</span></div><div class="trow total"><span class="tname">一圈</span><span class="tbar"></span>
+      <span class="ttime num">14:12</span><span class="tpct num">100%</span></div></div>
+</section><section class="slide">
+  <div class="corner"><span class="mono lap">LAP 03 / 06</span><span class="mono sect">PIT STOPS</span></div>
+  <h2>四次進站，一次只換一個輪胎</h2>
+  <p class="lede">每次只改一段，量完才做下一個</p>
+  <div class="pits"><div class="pitcard">
+  <div class="pc-top"><span class="mono pc-no">PIT 01</span><span class="mono pc-sec">安裝相依</span></div>
+  <h3>相依改用 pnpm<br>＋快取 store</h3><p>CI 不再每次重新下載<br>1,900 個套件</p>
+  <div class="pc-save"><span class="num">−3:20</span><span class="tag g">省下</span></div>
+  <code class="mono">$ pnpm i --offline</code>
+</div><div class="pitcard">
+  <div class="pc-top"><span class="mono pc-no">PIT 02</span><span class="mono pc-sec">型別檢查</span></div>
+  <h3>型別檢查<br>拆成專案參照</h3><p>只重查改到的套件，<br>不再整個 repo 掃一次</p>
+  <div class="pc-save"><span class="num">−3:52</span><span class="tag g">省下</span></div>
+  <code class="mono">$ tsc -b --incremental</code>
+</div><div class="pitcard">
+  <div class="pc-top"><span class="mono pc-no">PIT 03</span><span class="mono pc-sec">單元測試</span></div>
+  <h3>測試分成<br>4 片平行跑</h3><p>最慢的一片決定總時間，<br>片與片的差距壓到 5 秒內</p>
+  <div class="pc-save"><span class="num">−2:58</span><span class="tag g">省下</span></div>
+  <code class="mono">$ vitest --shard=1/4</code>
+</div><div class="pitcard">
+  <div class="pc-top"><span class="mono pc-no">PIT 04</span><span class="mono pc-sec">打包</span></div>
+  <h3>打包接上<br>遠端快取</h3><p>沒改到的套件，<br>直接拿上一次的產物</p>
+  <div class="pc-save"><span class="num">−2:34</span><span class="tag g">省下</span></div>
+  <code class="mono">$ turbo build --cache</code>
+</div></div>
+</section><section class="slide">
+  <div class="corner"><span class="mono lap">LAP 04 / 06</span><span class="mono sect">LAP TIME · 12 WEEKS</span></div>
+  <h2>每次進站之後，圈速都掉一階</h2>
+  <p class="lede mono">CI 建置時間中位數（分鐘），每週</p>
+  <div class="trend"><svg viewBox="0 0 1500 520" width="1500" height="520" role="img" aria-label="12 週 CI 建置時間中位數折線圖，四次進站後逐步下降"><line x1="80" x2="1460" y1="464.0" y2="464.0" stroke="#2A2D34" stroke-width="1"/><text x="62" y="473.0" text-anchor="end" class="ax">0</text><line x1="80" x2="1460" y1="355.5" y2="355.5" stroke="#2A2D34" stroke-width="1"/><text x="62" y="364.5" text-anchor="end" class="ax">4</text><line x1="80" x2="1460" y1="247.0" y2="247.0" stroke="#2A2D34" stroke-width="1"/><text x="62" y="256.0" text-anchor="end" class="ax">8</text><line x1="80" x2="1460" y1="138.5" y2="138.5" stroke="#2A2D34" stroke-width="1"/><text x="62" y="147.5" text-anchor="end" class="ax">12</text><line x1="80" x2="1460" y1="30.0" y2="30.0" stroke="#2A2D34" stroke-width="1"/><text x="62" y="39.0" text-anchor="end" class="ax">16</text><text x="80.0" y="506" text-anchor="middle" class="ax">W1</text><text x="205.45454545454544" y="506" text-anchor="middle" class="ax">W2</text><text x="330.9090909090909" y="506" text-anchor="middle" class="ax">W3</text><text x="456.3636363636364" y="506" text-anchor="middle" class="ax">W4</text><text x="581.8181818181818" y="506" text-anchor="middle" class="ax">W5</text><text x="707.2727272727273" y="506" text-anchor="middle" class="ax">W6</text><text x="832.7272727272727" y="506" text-anchor="middle" class="ax">W7</text><text x="958.1818181818181" y="506" text-anchor="middle" class="ax">W8</text><text x="1083.6363636363635" y="506" text-anchor="middle" class="ax">W9</text><text x="1209.090909090909" y="506" text-anchor="middle" class="ax">W10</text><text x="1334.5454545454545" y="506" text-anchor="middle" class="ax">W11</text><text x="1460.0" y="506" text-anchor="middle" class="ax">W12</text><line x1="393.6363636363636" x2="393.6363636363636" y1="30" y2="464" stroke="#7D8390" stroke-width="1.5" stroke-dasharray="6 4"/><text x="403.6363636363636" y="52" class="pit">PIT 01</text><line x1="644.5454545454545" x2="644.5454545454545" y1="30" y2="464" stroke="#7D8390" stroke-width="1.5" stroke-dasharray="6 4"/><text x="654.5454545454545" y="52" class="pit">PIT 02</text><line x1="1020.9090909090908" x2="1020.9090909090908" y1="30" y2="464" stroke="#7D8390" stroke-width="1.5" stroke-dasharray="6 4"/><text x="1030.9090909090908" y="52" class="pit">PIT 03</text><line x1="1271.8181818181818" x2="1271.8181818181818" y1="30" y2="464" stroke="#7D8390" stroke-width="1.5" stroke-dasharray="6 4"/><text x="1281.8181818181818" y="52" class="pit">PIT 04</text><path d="M80.0 78.8 L205.5 76.1 L330.9 84.2 L456.4 168.3 L581.8 171.0 L707.3 271.4 L832.7 274.1 L958.2 268.7 L1083.6 350.1 L1209.1 352.8 L1334.5 423.3 L1460.0 424.1" fill="none" stroke="#35D07F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80.0" cy="78.82500000000002" r="8" fill="#35D07F" stroke="#0D0E11" stroke-width="3"/><circle cx="1460.0" cy="424.12624999999997" r="8" fill="#35D07F" stroke="#0D0E11" stroke-width="3"/><text x="80.0" y="56.82500000000002" class="lab">14:12</text><text x="1454.0" y="402.12624999999997" text-anchor="end" class="lab g">1:28</text></svg></div>
+</section><section class="slide">
+  <div class="corner"><span class="mono lap">LAP 05 / 06</span><span class="mono sect">SECTOR TIMES · AFTER</span></div>
+  <h2>型別檢查從最慢，<br>變成改善最多的一段</h2>
+  <div class="compare"><div class="crow head mono"><span>SECTOR</span><span>改動前</span><span>改動後</span><span>差</span></div><div class="crow"><span class="cname">安裝相依</span>
+          <span class="num old">3:40</span><span class="num new">0:20</span>
+          <span class="num diff">−3:20</span></div><div class="crow best"><span class="cname">型別檢查<span class="tag p">改善最多</span></span>
+          <span class="num old">4:10</span><span class="num new">0:18</span>
+          <span class="num diff">−3:52</span></div><div class="crow"><span class="cname">單元測試</span>
+          <span class="num old">3:30</span><span class="num new">0:32</span>
+          <span class="num diff">−2:58</span></div><div class="crow"><span class="cname">打包</span>
+          <span class="num old">2:52</span><span class="num new">0:18</span>
+          <span class="num diff">−2:34</span></div><div class="crow total"><span class="cname">一圈</span><span class="num old">14:12</span>
+      <span class="num new">1:28</span><span class="num diff">−12:44</span></div></div>
+</section><section class="slide s6">
+  <div class="corner"><span class="mono lap">LAP 06 / 06</span><span class="mono sect">NEXT LAP</span></div>
+  <h2>下一圈</h2>
+  <ol class="next">
+    <li><span class="num">01</span><div><b>把 E2E 測試拉進同一條管線</b><span>目前另外跑 9 分鐘，目標 3 分鐘內</span></div></li>
+    <li><span class="num">02</span><div><b>本機也接上遠端快取</b><span>拉下分支後第一次建置不用從零開始</span></div></li>
+    <li><span class="num">03</span><div><b>每個 PR 顯示分段計時</b><span>哪一段變慢，在 review 時就看得到</span></div></li>
+  </ol>
+  <div class="qa"><span class="flap qaf"><span class="tile">Q</span><span class="tile">&</span><span class="tile">A</span></span><span class="mono pl">PIT LANE OPEN</span></div>
+</section></body></html>
