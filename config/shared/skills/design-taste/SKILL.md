@@ -26,7 +26,7 @@ description: 視覺產出的設計流程：做簡報、網頁、landing page、�
 
 7. **排版加工藝**：照方向卡與媒介規則排版，再逐條過下面的**工藝清單**。
 
-8. **渲染自評**：用 `scripts/render.sh <html> <out.png> [寬x高]` 截圖（網頁要截桌機和手機兩個寬度；報告要逐頁截圖並實際輸出 PDF），Read 截圖，逐條對照工藝清單和方向卡列出問題、修正、再渲染。再和步驟 4 的參考截圖並排比較：完成度有沒有到參考的水準。至少跑一輪，清單全部通過才算完成。交付時說明修掉了哪些問題。
+8. **渲染自評**：用 `scripts/render.sh <html> <out.png> [寬x高]` 截圖（網頁要截桌機和手機兩個寬度；報告、履歷等多頁文件改用 `scripts/render-pages.sh <html> <out-dir> [寬x高]`，它逐頁截圖、實際輸出 PDF 並回報頁數與紙張尺寸），Read 截圖，逐條對照工藝清單和方向卡列出問題、修正、再渲染。再和步驟 4 的參考截圖並排比較：完成度有沒有到參考的水準。至少跑一輪，清單全部通過才算完成。交付時說明修掉了哪些問題。
 
 9. **紀錄與回饋**：作品摘要追加到素材庫的 `works.md`。使用者的評語轉成規則，追加到 taste.md 的「回饋紀錄」；使用者對參考的好惡標到素材庫的 `index.md`。
 
@@ -49,6 +49,6 @@ description: 視覺產出的設計流程：做簡報、網頁、landing page、�
 [references/](references/) 收著使用者認可過的成品，用來對標**完成度**，不是可以套用的風格：
 
 - `q3-bento/`（簡報）、`tanuki-landing/`（網頁）：兩者共用 `warm-bento/` 的方向卡，是在新流程之前做的
-- `sec-casefile/`（簡報）、`zine-fest/`（網頁）、`coffee-swatch/`（社群圖）、`cycling-report/`（報告）、`build-pitstop/`（多頁簡報）、`solar-almanac/`（dashboard）、`tide-plate/`（海報）：用完整流程做的作品，各附 `direction.md` 當方向卡的範例寫法，參考 id 對應本機素材庫。後四份另附 `build.py`：前兩份示範用程式算好座標、輸出靜態 SVG 圖表；`solar-almanac/` 示範用模擬資料注入 `template.html`，圖表在頁面裡互動繪製；`tide-plate/` 示範把生成插圖和資料圖表疊成同一張圖版（鳥站在潮汐曲線上），編號引線的座標也由程式依插圖比例算出
+- `sec-casefile/`（簡報）、`zine-fest/`（網頁）、`coffee-swatch/`（社群圖）、`cycling-report/`（報告）、`build-pitstop/`（多頁簡報）、`solar-almanac/`（dashboard）、`tide-plate/`（海報）、`resume-datasheet/`（履歷）：用完整流程做的作品，各附 `direction.md` 當方向卡的範例寫法，參考 id 對應本機素材庫。後五份另附 `build.py`：`cycling-report/`、`build-pitstop/` 示範用程式算好座標、輸出靜態 SVG 圖表；`solar-almanac/` 示範用模擬資料注入 `template.html`，圖表在頁面裡互動繪製；`tide-plate/` 示範把生成插圖和資料圖表疊成同一張圖版（鳥站在潮汐曲線上），編號引線的座標也由程式依插圖比例算出；`resume-datasheet/` 示範用 `template.html` 加程式畫的晶片接腳圖與時序圖，把履歷排成元件規格書
 
 它們也算在同質化檢查裡：新作品的方向要和它們不同，除非使用者要延續那個風格。
