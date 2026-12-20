@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500&display=swap">
+<style>
+/* direction.md: case file — graphite, paper, one signal red; hairlines, no radius */
+:root{
+  --bg:#121417; --paper:#ECEAE4; --muted:#9097A0; --line:rgba(236,234,228,.18); --line-strong:rgba(236,234,228,.42);
+  --g1:#ECEAE4; --g2:#A9ADB3; --g3:#6E737B;
+  --signal:#FF4A3D;
+  --mono:"IBM Plex Mono",monospace; --serif:"Noto Serif TC",serif; --sans:"Noto Sans TC",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{background:var(--bg);color:var(--paper);font-family:var(--sans);position:relative}
+.mono{font-family:var(--mono)}
+
+.top{position:absolute;left:96px;right:96px;top:64px;height:56px;border-bottom:1px solid var(--line-strong);
+  display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:24px;letter-spacing:.04em;color:var(--muted)}
+.top b{color:var(--paper);font-weight:600}
+
+/* left page */
+.eyebrow{position:absolute;left:96px;top:184px;font-family:var(--mono);font-size:24px;color:var(--muted);letter-spacing:.04em}
+.hero{position:absolute;left:84px;top:236px;font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 75;font-weight:800;
+  font-size:320px;line-height:.86;letter-spacing:-0.02em;color:var(--signal)}
+.claim{position:absolute;left:96px;top:556px;font-family:var(--serif);font-weight:900;font-size:80px;line-height:1.18;letter-spacing:-0.01em}
+.claim span{white-space:nowrap}
+.lede{position:absolute;left:96px;top:768px;font-size:28px;line-height:1.55;color:var(--muted)}
+.lede em{font-style:normal;color:var(--paper);font-family:var(--mono);font-weight:500}
+
+/* right page */
+.rule-v{position:absolute;left:1056px;top:168px;bottom:236px;border-left:1px solid var(--line)}
+.exhibit{position:absolute;left:1120px;right:96px;top:176px}
+.label{font-family:var(--mono);font-size:24px;color:var(--muted);letter-spacing:.04em;display:flex;justify-content:space-between}
+.mail{margin-top:16px;border:1px solid var(--line-strong);padding:24px 28px;font-family:var(--mono);font-size:24px;line-height:1.7}
+.mail .k{color:var(--muted);display:inline-block;width:110px}
+.mail .bad{background:var(--paper);color:var(--bg);padding:0 6px;font-weight:600}
+.redact{display:inline-block;width:250px;height:22px;background:var(--g3);vertical-align:-3px}
+
+.ledger{position:absolute;left:1120px;right:96px;top:452px}
+.row{display:grid;grid-template-columns:230px 1fr 130px 72px;column-gap:20px;align-items:center;height:84px;border-bottom:1px solid var(--line)}
+.row:first-of-type{border-top:1px solid var(--line-strong)}
+.row .name{font-size:28px;font-weight:500}
+.row .n,.row .p{font-family:var(--mono);font-size:24px;text-align:right}
+.row .p{color:var(--muted)}
+.row .track{height:12px;background:rgba(236,234,228,.06)}
+.row .bar{height:100%}
+.r1 .bar{background:var(--signal)}
+.r1 .p{color:var(--signal)}
+.r2 .bar{background:var(--g2)} .r3 .bar{background:var(--g3)} .r4 .bar{background:#4A4F57}
+
+/* case data grid */
+.grid{position:absolute;left:96px;right:96px;bottom:72px;height:132px;display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong)}
+.cell{padding:20px 24px 0;border-left:1px solid var(--line)}
+.cell:first-child{border-left:0;padding-left:0}
+.cell .k{font-family:var(--mono);font-size:24px;color:var(--muted);letter-spacing:.04em}
+.cell .v{font-size:28px;font-weight:500;margin-top:10px}
+.cell .v .mono{font-weight:500}
+.cell .v s{text-decoration:none;color:var(--muted);font-size:24px;margin-left:8px}
+</style></head>
+<body>
+<header class="top"><span><b>CASE 2026-SEC-01</b>　資安年度回顧</span><span>內部使用　03 / 24</span></header>
+
+<div class="eyebrow">已攔截的釣魚郵件 · 2026 全年</div>
+<div class="hero">41,206</div>
+<h1 class="claim"><span>每 13 分鐘，</span><br><span>就有一封假信被攔下。</span></h1>
+<p class="lede">攔得住的只是第一層。<br>真正的進步在員工：點擊率從 <em>3.1%</em> 降到 <em>0.8%</em>。</p>
+
+<div class="rule-v"></div>
+<section class="exhibit">
+  <div class="label"><span>證物 A · 最常見的樣本</span><span>2026-11-14 09:42</span></div>
+  <div class="mail">
+    <div><span class="k">寄件者</span>security@<span class="bad">micr0soft</span>-support.com</div>
+    <div><span class="k">收件者</span><span class="redact"></span></div>
+    <div><span class="k">主旨</span>您的帳號將於 24 小時內停用</div>
+  </div>
+</section>
+
+<section class="ledger">
+  <div class="label" style="margin-bottom:16px"><span>攔截分類帳</span><span>件數　占比</span></div>
+  <div class="row r1"><span class="name">偽冒登入頁</span><div class="track"><div class="bar" style="width:100%"></div></div><span class="n">17,482</span><span class="p">42%</span></div>
+  <div class="row r2"><span class="name">假發票付款</span><div class="track"><div class="bar" style="width:60%"></div></div><span class="n">10,301</span><span class="p">25%</span></div>
+  <div class="row r3"><span class="name">冒充主管指示</span><div class="track"><div class="bar" style="width:45%"></div></div><span class="n">7,830</span><span class="p">19%</span></div>
+  <div class="row r4"><span class="name">QR code 釣魚</span><div class="track"><div class="bar" style="width:33%"></div></div><span class="n">5,593</span><span class="p">14%</span></div>
+</section>
+
+<footer class="grid">
+  <div class="cell"><div class="k">期間</div><div class="v"><span class="mono">2026.01–12</span></div></div>
+  <div class="cell"><div class="k">範圍</div><div class="v">全公司 <span class="mono">2,300</span> 個信箱</div></div>
+  <div class="cell"><div class="k">點擊率</div><div class="v"><span class="mono">0.8%</span><s>去年 3.1%</s></div></div>
+  <div class="cell"><div class="k">來源</div><div class="v">郵件閘道紀錄<s>數據為示意</s></div></div>
+</footer>
+</body></html>
