@@ -216,7 +216,7 @@ stow 預設會做 directory folding：若目標目錄在 `$HOME` 尚不存在，
     ├── 01-env.zsh          ← 環境變數（Powerline、NVM、Pyenv、ripgrep）
     ├── 02-omz.zsh          ← Oh-My-Zsh 框架、主題、plugins
     ├── 10-functions.zsh    ← 載入 functions.d/*.sh 輔助函式
-    ├── 20-aliases.zsh      ← 條件式別名（htop、bat、eza、tmux）
+    ├── 20-aliases.zsh      ← 條件式別名（htop、bat、eza、tmux）與 install-agent-cli（claude／codex／agy／opencode）
     ├── 30-fzf.zsh          ← FZF 模糊搜尋（色彩、fd、preview、rfv）
     ├── 31-zoxide.zsh       ← Zoxide 智慧目錄跳轉
     ├── 32-direnv.zsh       ← direnv 目錄式環境變數自動載入（須先 brew install direnv）

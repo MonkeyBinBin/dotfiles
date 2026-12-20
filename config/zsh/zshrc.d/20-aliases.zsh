@@ -41,6 +41,47 @@ if typeset -f start_tmux >/dev/null 2>&1; then
   alias st='tmuxd'
 fi
 
-if command -v npm >/dev/null 2>&1; then
-  alias install-agent-cli="npm install -g @openai/codex"
-fi
+# Install the agent CLIs, each through its own official channel.
+# claude / agy / opencode are skipped when already present (they update via
+# their own updater: auto-update, `agy update`, `brew upgrade`); codex is always
+# (re)installed so the command still doubles as a codex upgrade.
+install-agent-cli() {
+  local failed=()
+
+  if command -v claude >/dev/null 2>&1; then
+    print "claude: already installed, skip"
+  else
+    print "claude: installing (native installer)"
+    curl -fsSL https://claude.ai/install.sh | bash || failed+=(claude)
+  fi
+
+  if command -v npm >/dev/null 2>&1; then
+    print "codex: installing/upgrading (npm)"
+    npm install -g @openai/codex || failed+=(codex)
+  else
+    print "codex: npm not found, skip" >&2
+    failed+=(codex)
+  fi
+
+  if command -v agy >/dev/null 2>&1; then
+    print "agy: already installed, skip"
+  else
+    print "agy: installing (Antigravity CLI installer)"
+    curl -fsSL https://antigravity.google/cli/install.sh | bash || failed+=(agy)
+  fi
+
+  if command -v opencode >/dev/null 2>&1; then
+    print "opencode: already installed, skip"
+  elif command -v brew >/dev/null 2>&1; then
+    print "opencode: installing (brew anomalyco/tap/opencode-v2)"
+    brew install anomalyco/tap/opencode-v2 || failed+=(opencode)
+  else
+    print "opencode: brew not found, skip" >&2
+    failed+=(opencode)
+  fi
+
+  if (( ${#failed} )); then
+    print "install-agent-cli: failed or skipped -> ${failed[*]}" >&2
+    return 1
+  fi
+}
