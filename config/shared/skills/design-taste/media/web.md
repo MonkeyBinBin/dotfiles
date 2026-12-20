@@ -61,3 +61,4 @@ Dashboard、表單、設定頁這類介面，主角是使用者的任務，不�
 - 首屏看得到主張、導語和 CTA
 - 每個有 class 的強調元素都自己設 `color`，不要靠繼承，否則會被 `.section p` 這類規則蓋掉（深色區的大數字曾因此變灰）
 - 用 `scripts/render.sh` 分別截桌機和手機；要看整頁就把高度設大，例如 `1440x4000`
+- 截圖看得出問題、看不出原因時（元素消失、被擠出畫面、出現水平捲動），在瀏覽器裡量 `getBoundingClientRect()` 和 `document.documentElement.scrollWidth`，不要用猜的。常見原因是固定寬度的圖片撐開了 grid 欄位，欄寬改用 `minmax(0,1fr)`、圖片用 `width:100%`
