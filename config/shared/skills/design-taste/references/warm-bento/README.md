@@ -1,8 +1,11 @@
 # Warm bento
 
-沒有 design system 時的預設品牌。有 design system 時完全不用本資料夾的色彩、字體與素材風格。
+過去作品 Q3 營收成長（[q3-bento/](../q3-bento/)）與 Tanuki Flow landing page（[tanuki-landing/](../tanuki-landing/)）共用的方向卡。它是對標完成度的範例，不是預設風格；使用者明確要延續這個風格時才沿用。
 
-變數值在 [tokens.css](tokens.css)；成品見 [references/q3-bento/](../../references/q3-bento/)（簡報）與 [references/tanuki-landing/](../../references/tanuki-landing/)（網頁）。
+- 概念：暖色調的工作桌，把數據當成桌上的實體物件
+- 語氣：熱情但不吵、緊密但不擁擠、柔軟但有份量
+
+變數值在 [tokens.css](tokens.css)。
 
 ## 色彩
 

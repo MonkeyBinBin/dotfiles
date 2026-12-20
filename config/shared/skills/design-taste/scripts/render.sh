@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Screenshot a local HTML file with headless Chrome for visual self-review.
-# Usage: render.sh <file.html> <out.png> [WIDTHxHEIGHT]   (default 1920x1080)
+# Screenshot a local HTML file (or an http(s) URL) with headless Chrome for visual self-review.
+# Usage: render.sh <file.html|url> <out.png> [WIDTHxHEIGHT]   (default 1920x1080)
 set -euo pipefail
 
 if [[ $# -lt 2 ]]; then
-  echo "usage: $(basename "$0") <file.html> <out.png> [WIDTHxHEIGHT]" >&2
+  echo "usage: $(basename "$0") <file.html|url> <out.png> [WIDTHxHEIGHT]" >&2
   exit 2
 fi
 
@@ -12,7 +12,12 @@ html=$1
 out=$2
 size=${3:-1920x1080}
 
-[[ -f "$html" ]] || { echo "FAIL no such file: $html" >&2; exit 1; }
+if [[ "$html" =~ ^https?:// ]]; then
+  is_url=1
+else
+  is_url=0
+  [[ -f "$html" ]] || { echo "FAIL no such file: $html" >&2; exit 1; }
+fi
 [[ "$size" =~ ^([0-9]+)x([0-9]+)$ ]] || { echo "FAIL size must be WIDTHxHEIGHT: $size" >&2; exit 2; }
 w=${BASH_REMATCH[1]}
 h=${BASH_REMATCH[2]}
@@ -29,7 +34,6 @@ if [[ -z "$chrome" ]]; then
 fi
 [[ -n "$chrome" ]] || { echo "FAIL Chrome not found; set CHROME=/path/to/chrome" >&2; exit 1; }
 
-abs_html=$(cd "$(dirname "$html")" && pwd)/$(basename "$html")
 mkdir -p "$(dirname "$out")"
 abs_out=$(cd "$(dirname "$out")" && pwd)/$(basename "$out")
 profile=$(mktemp -d)
@@ -38,7 +42,11 @@ trap 'rm -rf "$profile"' EXIT
 # Headless Chrome will not lay out a window narrower than ~500px, so phone widths
 # render the page inside an iframe of the exact width, centred, then crop the middle of the shot back down.
 min_w=500
-target="file://$abs_html"
+if (( is_url )); then
+  target=$html
+else
+  target="file://$(cd "$(dirname "$html")" && pwd)/$(basename "$html")"
+fi
 win_w=$w
 if (( w < min_w )); then
   win_w=$min_w
@@ -49,10 +57,24 @@ if (( w < min_w )); then
 fi
 
 # virtual-time-budget lets webfonts load and entry animations finish before the shot.
+# Some live sites never go network-idle, so Chrome would hang: kill it after RENDER_TIMEOUT seconds.
 "$chrome" --headless=new --disable-gpu --hide-scrollbars --no-first-run \
   --user-data-dir="$profile" --force-device-scale-factor=1 \
   --window-size="$win_w,$h" --virtual-time-budget=6000 \
-  --screenshot="$abs_out" "$target" >/dev/null 2>&1 || true
+  --screenshot="$abs_out" "$target" >/dev/null 2>&1 &
+pid=$!
+limit=${RENDER_TIMEOUT:-45}
+for (( i = 0; i < limit * 2; i++ )); do
+  kill -0 "$pid" 2>/dev/null || break
+  sleep 0.5
+done
+if kill -0 "$pid" 2>/dev/null; then
+  kill "$pid" 2>/dev/null || true
+  sleep 1
+  kill -9 "$pid" 2>/dev/null || true
+  [[ -s "$abs_out" ]] || { echo "FAIL timed out after ${limit}s: $html" >&2; exit 1; }
+fi
+wait "$pid" 2>/dev/null || true
 
 [[ -s "$abs_out" ]] || { echo "FAIL no screenshot written: $abs_out" >&2; exit 1; }
 
