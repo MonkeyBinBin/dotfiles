@@ -51,7 +51,6 @@ fi
 # virtual-time-budget lets webfonts load and entry animations finish before the shot.
 "$chrome" --headless=new --disable-gpu --hide-scrollbars --no-first-run \
   --user-data-dir="$profile" --force-device-scale-factor=1 \
-  --allow-file-access-from-files \
   --window-size="$win_w,$h" --virtual-time-budget=6000 \
   --screenshot="$abs_out" "$target" >/dev/null 2>&1 || true
 
