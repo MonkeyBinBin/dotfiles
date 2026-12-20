@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>晨霧烘豆所｜罕貝拉 新豆上架（示意）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=LXGW+WenKai+TC:wght@400;700&family=Azeret+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--hero:#9C2232;--jas:#EFE6CC;--straw:#C6364A;--berg:#E9A93B;--cocoa:#4A2A22;--paper:#FBF8F2;--ink:#231815;
+  --wk:"LXGW WenKai TC",serif;--fr:"Fraunces",serif;--mono:"Azeret Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#ddd}
+.post{position:relative;width:1080px;height:1350px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--wk)}
+.mono{font-family:var(--mono);font-weight:500;letter-spacing:.04em}
+
+/* hero swatch */
+.hero{position:absolute;left:0;top:0;width:1080px;height:780px;background:var(--hero);color:var(--paper);padding:56px 64px}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.chip-top{display:flex;justify-content:space-between;align-items:flex-start;font-size:26px;line-height:1.35}
+.chip-top .code b{display:block;font-size:40px;font-weight:500;letter-spacing:.02em}
+.brand{text-align:right}
+.brand .wk{font-family:var(--wk);font-weight:700;font-size:30px;letter-spacing:.08em}
+.name{position:absolute;left:60px;bottom:64px}
+.latin{font-family:var(--fr);font-style:italic;font-weight:400;font-variation-settings:"opsz" 144,"SOFT" 100;font-size:84px;line-height:1;letter-spacing:-.01em;margin-left:6px}
+.zh{font-weight:700;font-size:290px;line-height:1;letter-spacing:-.02em;margin:6px 0 18px -10px}
+.origin{font-size:34px;letter-spacing:.06em;margin-left:6px}
+
+/* flavor strips */
+.strips{position:absolute;left:0;top:782px;width:1080px}
+.strip{height:98px;margin-bottom:2px;display:grid;grid-template-columns:150px 104px 1fr;align-items:center;padding:0 64px}
+.strip .no{font-size:24px}
+.strip .fl{font-weight:700;font-size:46px;letter-spacing:.04em}
+.strip .fl small{font-family:var(--fr);font-style:italic;font-weight:400;font-size:28px;letter-spacing:0;margin-left:16px;font-variation-settings:"opsz" 72,"SOFT" 100;opacity:.8}
+.strip .when{font-size:26px;letter-spacing:.12em;opacity:.85}
+.s1{background:var(--jas)} .s2{background:var(--straw);color:var(--paper)} .s3{background:var(--berg)} .s4{background:var(--cocoa);color:var(--paper)}
+
+/* specimen notes */
+.notes{position:absolute;left:64px;right:64px;top:1196px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end}
+.spec{font-size:24px;line-height:1.6;color:#5a4a43}
+.sale{text-align:right}
+.sale .d{font-family:var(--fr);font-weight:600;font-variation-settings:"opsz" 144,"SOFT" 100;font-size:64px;line-height:1;color:var(--hero);letter-spacing:-.01em}
+.sale .d span{font-family:var(--wk);font-weight:700;font-size:40px;margin-left:10px;color:var(--ink)}
+.sale .t{font-size:26px;margin-top:10px}
+
+.cherry{position:absolute;right:-96px;top:590px;width:560px;filter:drop-shadow(0 18px 26px rgba(35,24,21,.28));transform:rotate(-6deg)}
+</style></head>
+<body>
+<article class="post">
+  <section class="hero">
+    <div class="chip-top">
+      <div class="code mono"><b>HMB-00</b>NEW ARRIVAL · 2026 W52</div>
+      <div class="brand"><div class="wk">晨霧烘豆所</div><div class="mono">MORNING MIST ROASTERS</div></div>
+    </div>
+    <div class="name">
+      <div class="latin">Hambela</div>
+      <div class="zh">罕貝拉</div>
+      <div class="origin">衣索比亞 古吉 · 日曬 G1</div>
+    </div>
+  </section>
+
+  <div class="strips">
+    <div class="strip s1"><span class="no mono">HMB-01</span><span class="when">香氣</span><span class="fl">茉莉花<small>jasmine</small></span></div>
+    <div class="strip s2"><span class="no mono">HMB-02</span><span class="when">入口</span><span class="fl">草莓果醬<small>strawberry</small></span></div>
+    <div class="strip s3"><span class="no mono">HMB-03</span><span class="when">中段</span><span class="fl">佛手柑<small>bergamot</small></span></div>
+    <div class="strip s4"><span class="no mono">HMB-04</span><span class="when">尾韻</span><span class="fl">可可碎<small>cacao nibs</small></span></div>
+  </div>
+
+  <img class="cherry" src="assets/cherries.png" alt="">
+
+  <div class="notes">
+    <div class="spec mono">淺焙 · 海拔 2,100 m<br>200 g · NT$ 520</div>
+    <div class="sale"><div class="d">12.26<span>週五開賣</span></div><div class="t">預購連結在個人頁</div></div>
+  </div>
+</article>
+</body></html>
