@@ -1,0 +1,21 @@
+{
+  "_comment": "Permission rules once shipped in a template and later removed. sync-ai-cli-settings.sh strips them from the live settings before merging, because the merge is a union and would otherwise keep them forever. Entries are matched exactly; a rule that is still in the template is never removed. Keys are sync package names.",
+  "claude": {
+    "ask": [
+      "Bash(rm *)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)"
+    ]
+  },
+  "antigravity": {
+    "ask": [
+      "command(rm)",
+      "command(regex:git push (\\S+ ){0,2}(--delete|-d|:\\S+).*)",
+      "command(regex:git switch (\\S+ )*(-f|--force|--discard-changes).*)"
+    ],
+    "deny": [
+      "command(regex:rm -[a-zA-Z]*(rf|fr|Rf|fR)[a-zA-Z]*)"
+    ]
+  }
+}

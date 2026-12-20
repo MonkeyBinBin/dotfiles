@@ -141,6 +141,7 @@ Codex 的 `hooks.json` 已由 stow 部署，按以下步驟完成設定：
 - **Claude Code**：執行 `./scripts/stow-wrap.sh claude` 時，`stow-wrap` 會自動呼叫 `scripts/sync-ai-cli-settings.sh`：
   - `~/.<tool>/settings.json` 不存在 → 直接複製 `.example` 範本
   - 已存在 → 用 `jq` 智慧合併：`permissions.allow`/`ask`/`deny` 取聯集去重；`hooks` 以 command 字串為鍵冪等附加；`env` 同 key 以範本為準。`plugins`、`mcpServers` 等使用者自訂內容完全保留
+  - 從範本拿掉的權限規則要同時加進 `scripts/lib/retired-permissions.json`（依套件分組），sync 會先從 live 檔扣掉再合併；不列進去的話，聯集會讓舊規則一直留在已同步過的機器上。清單只做完全比對，範本仍有的條目不受影響
   - 合併前會建立 `settings.json.bak.YYYYMMDD-HHMMSS` 備份；結果與原檔相同時不寫入
 - **Codex CLI 權限**：執行 `./scripts/stow-wrap.sh codex` 時同樣會呼叫 sync，對象是 `~/.codex/config.toml`：
   - `config.toml.example` 列出的頂層 key（`approval_policy`、`approvals_reviewer`、`default_permissions`）與 `[permissions.<profile>]` 表格以範本為準覆蓋，其餘內容（專案信任、MCP、cmux hooks、desktop 狀態）原樣保留
@@ -148,7 +149,7 @@ Codex 的 `hooks.json` 已由 stow 部署，按以下步驟完成設定：
   - 由 `scripts/lib/merge-codex-config.py` 執行（需 `python3`），合併後會重新解析並確認非管理內容未變動
   - 指令規則 `~/.codex/rules/dotfiles.rules` 由 stow 部署，對應 Claude 的 `ask`/`deny`。Codex 會把「永遠允許」的核准寫進 `default.rules`，該檔不納入 dotfiles
 - **Antigravity CLI（`agy`）權限**：執行 `./scripts/stow-wrap.sh antigravity` 時同樣會呼叫 sync，對象是 `~/.gemini/antigravity-cli/settings.json`：
-  - 與 Claude 共用 `merge-settings.jq`：`permissions.allow`/`ask`/`deny` 取聯集去重；`colorScheme`、`showFeedbackSurvey` 只在初次複製時寫入，之後以本機為準。`trustedWorkspaces`、`gcp`、`model` 等機器或帳號專屬內容原樣保留
+  - 與 Claude 共用 `merge-settings.jq`：`permissions.allow`/`ask`/`deny` 取聯集去重，`retired-permissions.json` 的 `antigravity` 清單同樣會先扣除；`colorScheme`、`showFeedbackSurvey` 只在初次複製時寫入，之後以本機為準。`trustedWorkspaces`、`gcp`、`model` 等機器或帳號專屬內容原樣保留
   - 規則格式為 `action(target)`，`command(...)` 預設逐字比對指令前綴（word-by-word），需要萬用字元時改用 `regex:`；範本已依此改寫 Claude 的 glob 規則。`regex:` 為每個以空白分隔的 token 各自錨定、整體仍做前綴比對（文件只在 App 段落寫明，agy 1.6.1 已實測：`git push -f origin main`、`git push origin +main`、`git push origin main --force` 皆被 deny 擋下）。regex 會先按空白切成逐 token 的 regex，群組內不能有空白（`(\S+ ){0,2}` 這種寫法會整條失效），不同參數位置要分開寫成多條；`$` 錨點有效。auto mode 下 ask 規則仍會跳確認
   - allow `read_file(~/.gitconfig.d)`：`~/.gitconfig` 以 `includeIf` 載入該目錄的身分設定，sandbox 預設讀不到，git 指令會在載入設定時以 exit 128 失敗
   - `git push` 維持 allow（與 Claude 一致），force push 用三條 deny 涵蓋 `--force*`、`-f`／`-uf` 類短旗標與 `+refspec` 出現在第 1～3 個參數的寫法；更後面的位置不保證擋得到

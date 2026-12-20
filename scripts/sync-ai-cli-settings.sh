@@ -7,6 +7,8 @@ set -euo pipefail
 # - codex：~/.codex/config.toml 用 python3 覆蓋範本列出的權限 key 與 profile，其餘內容原樣保留
 # - antigravity：~/.gemini/antigravity-cli/settings.json 與 claude 共用 jq 合併規則（permissions 取聯集）；
 #   agy 的權限規則不展開 ~，範本中的 `(~/` 會先替換成 $HOME；新建檔案權限設為 600（與 agy 自建時相同）
+# - 範本拿掉的舊權限規則列在 scripts/lib/retired-permissions.json，合併時從 claude／antigravity 的既存檔扣除
+#   （合併是聯集，不列進清單的話舊規則會一直留在既存檔）
 # - 合併結果與原檔相同時不寫入、不備份
 #
 # 用法：
@@ -18,6 +20,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MERGE_FILTER="$REPO_ROOT/scripts/lib/merge-settings.jq"
 CODEX_MERGE="$REPO_ROOT/scripts/lib/merge-codex-config.py"
+RETIRED_RULES="$REPO_ROOT/scripts/lib/retired-permissions.json"
 DEFAULT_PKGS=(claude codex antigravity)
 
 DRY_RUN=0
@@ -29,7 +32,7 @@ while [[ $# -gt 0 ]]; do
     --dry-run|-n) DRY_RUN=1; shift ;;
     --debug)      DEBUG=1; shift ;;
     --help|-h)
-      sed -n '3,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      sed -n '3,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     -*)
@@ -143,7 +146,13 @@ merge_into() {
   local pkg="$1" example="$2" target="$3"
   case "$pkg" in
     codex) python3 -I "$CODEX_MERGE" "$example" "$target" ;;
-    *)     jq --slurpfile ex "$example" -f "$MERGE_FILTER" "$target" ;;
+    *)
+      local retired='{}'
+      if [[ -f "$RETIRED_RULES" ]]; then
+        retired="$(jq -c --arg pkg "$pkg" '.[$pkg] // {}' "$RETIRED_RULES")" || return 1
+      fi
+      jq --slurpfile ex "$example" --argjson retired "$retired" -f "$MERGE_FILTER" "$target"
+      ;;
   esac
 }
 
